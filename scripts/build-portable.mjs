@@ -22,14 +22,14 @@ function detectHostTarget() {
   if (process.platform === 'darwin' && process.arch === 'arm64') return 'mac-arm64'
   if (process.platform === 'darwin' && process.arch === 'x64') return 'mac-x64'
   if (process.platform === 'win32' && process.arch === 'x64') return 'win-x64'
-  return 'mac-arm64'
+  return null
 }
 
 const TARGETS = targetArg === 'all'
   ? ['mac-arm64', 'mac-x64', 'win-x64']
   : targetArg
     ? targetArg.split(',').map((s) => s.trim()).filter(Boolean)
-    : [detectHostTarget()]
+    : [detectHostTarget() || 'mac-arm64']
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true })
@@ -73,7 +73,7 @@ function zipFolder(sourceDir, outZipPath, includeRootFolder = true) {
 async function resolveNodeBinary(target) {
   const hostTarget = detectHostTarget()
   const hostMajor = Number(process.versions.node.split('.')[0])
-  if (target === hostTarget && hostMajor >= 22) {
+  if (hostTarget && target === hostTarget && hostMajor >= 22) {
     console.log(`  ↳ 复用本机 Node v${process.versions.node} 二进制 (${process.execPath})`)
     return process.execPath
   }
