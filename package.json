@@ -1,0 +1,22 @@
+{
+  "name": "article-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "个人多平台文章聚合管理平台（本地 Web 工作台 + 极简 Chrome 桥接扩展）",
+  "scripts": {
+    "dev": "concurrently -n server,web -c cyan,magenta \"pnpm --filter @article-sync/server dev\" \"pnpm --filter @article-sync/web dev\"",
+    "dev:server": "pnpm --filter @article-sync/server dev",
+    "dev:web": "pnpm --filter @article-sync/web dev",
+    "build": "pnpm --filter @article-sync/shared build && pnpm --filter @article-sync/core build && pnpm --filter @article-sync/server build && pnpm --filter @article-sync/web build && pnpm --filter @article-sync/bridge-extension build",
+    "build:ext": "pnpm --filter @article-sync/bridge-extension build",
+    "start": "pnpm --filter @article-sync/server start",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

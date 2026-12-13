@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Article Sync 桥接助手",
+  "version": "1.0.0",
+  "description": "极简本地桥接扩展：为 Article Sync 本地 Web 工作台安全复用浏览器登录态",
+  "icons": {
+    "16": "icon-16.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icon-48.png",
+    "default_title": "Article Sync 桥接状态"
+  },
+  "permissions": [
+    "storage",
+    "cookies",
+    "declarativeNetRequest",
+    "declarativeNetRequestWithHostAccess",
+    "tabs",
+    "scripting",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}

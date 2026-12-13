@@ -1,0 +1,24 @@
+{
+  "name": "@article-sync/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "NODE_NO_WARNINGS=1 tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "NODE_NO_WARNINGS=1 node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@article-sync/core": "workspace:*",
+    "@article-sync/shared": "workspace:*",
+    "@hono/node-server": "^1.13.8",
+    "hono": "^4.7.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "@types/ws": "^8.5.14",
+    "tsx": "^4.19.3"
+  }
+}

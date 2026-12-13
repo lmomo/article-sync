@@ -1,0 +1,504 @@
+import React, { useEffect, useState } from 'react'
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Loader2,
+  Plug,
+  RefreshCw,
+  Save,
+  Sparkles,
+  Wifi,
+  XCircle,
+} from 'lucide-react'
+import { AI_PROVIDER_PRESETS, getProviderPreset } from '@article-sync/shared'
+import { api, type SettingsResponse } from '../lib/api'
+
+interface Props {
+  bridgeConnected: boolean
+  extensionVersion?: string
+}
+
+export const SettingsView: React.FC<Props> = ({ bridgeConnected, extensionVersion }) => {
+  const [settings, setSettings] = useState<SettingsResponse | null>(null)
+  const [bridgeToken, setBridgeToken] = useState('')
+
+  const [provider, setProvider] = useState('deepseek')
+  const [aiBaseUrl, setAiBaseUrl] = useState('https://api.deepseek.com/v1')
+  const [aiApiKey, setAiApiKey] = useState('')
+  const [aiModel, setAiModel] = useState('deepseek-chat')
+
+  const [copiedPath, setCopiedPath] = useState(false)
+  const [savedNotice, setSavedNotice] = useState(false)
+  const [testingAi, setTestingAi] = useState(false)
+  const [fetchingModels, setFetchingModels] = useState(false)
+  const [liveModels, setLiveModels] = useState<Array<{ id: string; name: string }>>([])
+  const [liveModelsError, setLiveModelsError] = useState('')
+  const [testResult, setTestResult] = useState<{
+    ok: boolean
+    latencyMs: number
+    reply?: string
+    error?: string
+  } | null>(null)
+
+  useEffect(() => {
+    api.getSettings().then((s) => {
+      setSettings(s)
+      setBridgeToken(s.bridgeToken)
+      setProvider(s.ai.provider || 'deepseek')
+      setAiBaseUrl(s.ai.baseUrl || 'https://api.deepseek.com/v1')
+      setAiModel(s.ai.model || 'deepseek-chat')
+    })
+  }, [])
+
+  const currentPreset = getProviderPreset(provider)
+
+  const handleSelectProvider = (providerId: string) => {
+    setProvider(providerId)
+    setTestResult(null)
+    setLiveModels([])
+    setLiveModelsError('')
+    const preset = getProviderPreset(providerId)
+    if (!preset) return
+    if (preset.baseUrl) {
+      setAiBaseUrl(preset.baseUrl)
+    }
+    if (preset.models.length > 0) {
+      setAiModel(preset.models[0].id)
+    }
+  }
+
+  const handleFetchModels = async () => {
+    setFetchingModels(true)
+    setLiveModelsError('')
+    try {
+      const res = await api.aiModels({
+        provider,
+        baseUrl: aiBaseUrl,
+        ...(aiApiKey.trim() ? { apiKey: aiApiKey.trim() } : {}),
+      })
+      if (res.ok && res.models.length > 0) {
+        setLiveModels(res.models)
+      } else {
+        setLiveModelsError(res.error || '网关未返回可用模型列表')
+      }
+    } catch (err) {
+      setLiveModelsError((err as Error).message)
+    } finally {
+      setFetchingModels(false)
+    }
+  }
+
+  const handleSave = async () => {
+    await api.saveSettings({
+      bridgeToken,
+      ai: {
+        provider,
+        baseUrl: aiBaseUrl,
+        model: aiModel,
+        ...(aiApiKey.trim() ? { apiKey: aiApiKey.trim() } : {}),
+      },
+    })
+    setSavedNotice(true)
+    setAiApiKey('')
+    const fresh = await api.getSettings()
+    setSettings(fresh)
+    setTimeout(() => setSavedNotice(false), 2000)
+  }
+
+  const handleTestAi = async () => {
+    setTestingAi(true)
+    setTestResult(null)
+    try {
+      const res = await api.aiTest({
+        provider,
+        baseUrl: aiBaseUrl,
+        model: aiModel,
+        ...(aiApiKey.trim() ? { apiKey: aiApiKey.trim() } : {}),
+      })
+      setTestResult(res)
+    } catch (err) {
+      setTestResult({ ok: false, latencyMs: 0, error: (err as Error).message })
+    } finally {
+      setTestingAi(false)
+    }
+  }
+
+  const domesticProviders = AI_PROVIDER_PRESETS.filter(
+    (p) => p.region === 'domestic' || (p.region === 'aggregator' && p.id !== 'custom')
+  )
+  const otherProviders = AI_PROVIDER_PRESETS.filter(
+    (p) => p.region === 'local' || p.region === 'global' || p.id === 'custom'
+  )
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6 p-6">
+      <div>
+        <h2 className="text-xl font-bold text-slate-900">桥接扩展与国产大模型配置</h2>
+        <p className="mt-0.5 text-xs text-slate-500">
+          一次配置极简 Chrome 桥接扩展 + 选择顺手的国产大模型，创作台的 AI 去味润色、风控自检、爆款标题和多端适配即可一键生效
+        </p>
+      </div>
+
+      {/* Bridge Extension Setup Guide */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Plug className="h-4 w-4 text-blue-600" />
+            <h3 className="text-sm font-bold text-slate-900">Chrome 桥接扩展状态</h3>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
+              bridgeConnected
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-rose-50 text-rose-700'
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                bridgeConnected ? 'bg-emerald-500' : 'bg-rose-500'
+              }`}
+            />
+            {bridgeConnected
+              ? `已连接 (扩展 v${extensionVersion || '1.0.0'})`
+              : '未连接'}
+          </span>
+        </div>
+
+        <ol className="space-y-2 rounded-xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-700">
+          <li>
+            <strong>1. 打开 Chrome 扩展管理页：</strong>地址栏输入{' '}
+            <code className="rounded bg-slate-200 px-1.5 py-0.5">chrome://extensions</code>，开启右上角「开发者模式」。
+          </li>
+          <li>
+            <strong>2. 加载已解压的扩展程序：</strong>选择以下构建目录：
+            <div className="mt-1.5 flex items-center gap-2">
+              <code className="flex-1 truncate rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-[11px] text-slate-800">
+                {settings?.extensionDistPath || 'apps/bridge-extension/dist'}
+              </code>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(settings?.extensionDistPath || '')
+                  setCopiedPath(true)
+                  setTimeout(() => setCopiedPath(false), 1800)
+                }}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-slate-800"
+              >
+                {copiedPath ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                {copiedPath ? '已复制' : '复制路径'}
+              </button>
+            </div>
+          </li>
+          <li>
+            <strong>3. 自动绿灯上线：</strong>默认连接{' '}
+            <code className="rounded bg-slate-200 px-1 py-0.5">{settings?.bridgeWsUrl}</code>，后续新增/升级平台适配器无需重装扩展。
+          </li>
+        </ol>
+
+        <div className="mt-4">
+          <label className="mb-1 block text-xs font-medium text-slate-700">
+            本地桥接配对 Token（默认 article-sync-local）
+          </label>
+          <input
+            type="text"
+            value={bridgeToken}
+            onChange={(e) => setBridgeToken(e.target.value)}
+            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+          />
+        </div>
+      </div>
+
+      {/* Domestic-first AI Model Selector */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-1 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-violet-600" />
+            <h3 className="text-sm font-bold text-slate-900">AI 辅助大模型配置（优先国产模型）</h3>
+          </div>
+          {settings?.ai.hasApiKey && (
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+              当前生效：{getProviderPreset(settings.ai.provider)?.name || settings.ai.provider} / {settings.ai.model}
+            </span>
+          )}
+        </div>
+        <p className="mb-4 text-xs text-slate-500">
+          点击选择常用国产大模型平台，会自动填好官方接口地址与推荐模型；如果不填 API Key，创作台全部 AI 工具也支持「一键复制 Prompt」手动使用。
+        </p>
+
+        {/* Group 1: Domestic Providers */}
+        <div className="mb-2 text-xs font-semibold text-slate-700">🇨🇳 国产主流模型（推荐首选）</div>
+        <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {domesticProviders.map((p) => {
+            const active = provider === p.id
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => handleSelectProvider(p.id)}
+                className={`flex flex-col items-start rounded-xl border p-3 text-left transition ${
+                  active
+                    ? 'border-violet-600 bg-violet-50/70 ring-2 ring-violet-600/15'
+                    : 'border-slate-200 bg-slate-50/40 hover:border-slate-300 hover:bg-white'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-1">
+                  <span className="truncate text-xs font-bold text-slate-900">{p.name}</span>
+                  <span
+                    className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                      active
+                        ? 'bg-violet-600 text-white'
+                        : 'bg-slate-200/70 text-slate-600'
+                    }`}
+                  >
+                    {p.badge}
+                  </span>
+                </div>
+                <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500">
+                  {p.description}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Group 2: Local & Global & Custom */}
+        <div className="mb-2 text-xs font-semibold text-slate-700">🌐 本地模型 / 网关 / 国际平台 / 自定义中转</div>
+        <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {otherProviders.map((p) => {
+            const active = provider === p.id
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => handleSelectProvider(p.id)}
+                className={`flex flex-col items-start rounded-xl border px-3 py-2.5 text-left transition ${
+                  active
+                    ? 'border-violet-600 bg-violet-50/70 ring-2 ring-violet-600/15'
+                    : 'border-slate-200 bg-slate-50/40 hover:border-slate-300 hover:bg-white'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-1">
+                  <span className="truncate text-xs font-bold text-slate-900">{p.name}</span>
+                  <span
+                    className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                      active ? 'bg-violet-600 text-white' : 'bg-slate-200/70 text-slate-600'
+                    }`}
+                  >
+                    {p.badge}
+                  </span>
+                </div>
+                <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500">
+                  {p.description}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Selected Provider Detailed Form */}
+        <div className="space-y-3.5 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-semibold text-slate-800">
+              正在配置：{currentPreset?.name || provider}
+            </div>
+            {currentPreset?.keyUrl && (
+              <a
+                href={currentPreset.keyUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-violet-600 hover:underline"
+              >
+                前往获取 API Key
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
+
+          {/* Preset model quick chips + live gateway model discovery */}
+          <div>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <label className="text-xs font-medium text-slate-700">
+                {liveModels.length > 0
+                  ? `网关实时可用模型（共 ${liveModels.length} 个）`
+                  : '快捷选择推荐模型'}
+              </label>
+              <button
+                type="button"
+                onClick={handleFetchModels}
+                disabled={fetchingModels}
+                className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-medium text-violet-700 ring-1 ring-violet-200 hover:bg-violet-50 disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3 w-3 ${fetchingModels ? 'animate-spin' : ''}`} />
+                拉取接口/网关可用模型
+              </button>
+            </div>
+
+            {liveModelsError && (
+              <p className="mb-2 text-[11px] text-rose-600">{liveModelsError}</p>
+            )}
+
+            {liveModels.length > 0 ? (
+              <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto rounded-lg border border-slate-200 bg-white p-2">
+                {liveModels.map((m) => {
+                  const selected = aiModel === m.id
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setAiModel(m.id)}
+                      className={`rounded-md border px-2.5 py-1 text-xs transition ${
+                        selected
+                          ? 'border-violet-600 bg-violet-600 font-medium text-white'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white'
+                      }`}
+                    >
+                      {m.id}
+                    </button>
+                  )
+                })}
+              </div>
+            ) : (
+              currentPreset &&
+              currentPreset.models.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {currentPreset.models.map((m) => {
+                    const selected = aiModel === m.id
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setAiModel(m.id)}
+                        className={`rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${
+                          selected
+                            ? 'border-violet-600 bg-violet-600 text-white'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="font-medium">{m.name}</div>
+                        <div
+                          className={`text-[10px] ${
+                            selected ? 'text-violet-100' : 'text-slate-400'
+                          }`}
+                        >
+                          {m.hint}
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              )
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                模型 ID（可点选上方预设或手动输入）
+              </label>
+              <input
+                type="text"
+                value={aiModel}
+                onChange={(e) => setAiModel(e.target.value)}
+                placeholder="例如 deepseek-chat / qwen-plus / ep-xxxx"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-violet-500"
+              />
+              {currentPreset?.customModelHint && (
+                <p className="mt-1 text-[11px] text-slate-500">{currentPreset.customModelHint}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                API Key{' '}
+                {settings?.ai.apiKeyMasked && (
+                  <span className="text-emerald-600">（已存：{settings.ai.apiKeyMasked}）</span>
+                )}
+              </label>
+              <input
+                type="password"
+                value={aiApiKey}
+                onChange={(e) => setAiApiKey(e.target.value)}
+                placeholder={
+                  provider === 'magpie'
+                    ? 'Magpie 本地网关可留空（如已开启网关鉴权请填写）'
+                    : provider === 'ollama'
+                      ? '本机 Ollama 无需填写 Key'
+                      : settings?.ai.apiKeyMasked
+                        ? '留空保持已保存的 Key 不变'
+                        : '粘贴该平台的 API Key (sk-...)'
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-violet-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              API Base URL（OpenAI 兼容接口地址）
+            </label>
+            <input
+              type="text"
+              value={aiBaseUrl}
+              onChange={(e) => setAiBaseUrl(e.target.value)}
+              placeholder="https://api.deepseek.com/v1"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-violet-500"
+            />
+          </div>
+
+          {/* Connection test bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              onClick={handleTestAi}
+              disabled={testingAi}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-white px-3.5 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-50 disabled:opacity-50"
+            >
+              {testingAi ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Wifi className="h-3.5 w-3.5" />
+              )}
+              测试模型连通性
+            </button>
+
+            {testResult && (
+              <div
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
+                  testResult.ok
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'bg-rose-50 text-rose-700'
+                }`}
+              >
+                {testResult.ok ? (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    连接成功 · 延迟 {testResult.latencyMs}ms（回复：{testResult.reply || 'OK'}）
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-3.5 w-3.5" />
+                    连接失败：{testResult.error}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-end gap-3">
+        {savedNotice && <span className="text-xs font-medium text-emerald-600">✅ 全部设置已保存</span>}
+        <button
+          type="button"
+          onClick={handleSave}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+        >
+          <Save className="h-4 w-4" />
+          保存配置
+        </button>
+      </div>
+    </div>
+  )
+}
