@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -7,6 +8,7 @@ import { cors } from 'hono/cors'
 import JSZip from 'jszip'
 import { WebSocketServer } from 'ws'
 import {
+  EXTENSION_STORE_LINKS,
   getProviderPreset,
   PLATFORM_ORDER,
   PLATFORM_RULES,
@@ -38,6 +40,7 @@ import {
 import { bridgeHub } from './bridge-hub.js'
 import {
   deleteArticle,
+  EXTENSION_DIR,
   getAiSettings,
   getAppSetting,
   getArticle,
@@ -47,13 +50,13 @@ import {
   listArticles,
   listPlatformSettings,
   listSyncRecords,
-  REPO_ROOT,
   saveAiSettings,
   saveBrandSettings,
   saveCustomPlatformPresets,
   setAppSetting,
   updatePlatformSettings,
   upsertArticle,
+  WEB_DIST_DIR,
 } from './db.js'
 import { runMultiPlatformSync } from './sync-runner.js'
 
@@ -81,7 +84,13 @@ app.get('/api/settings', (c) => {
   return c.json({
     bridgeToken: getAppSetting('bridge_token', 'article-sync-local'),
     bridgeWsUrl: `ws://127.0.0.1:${PORT}/ws/bridge`,
-    extensionDistPath: path.join(REPO_ROOT, 'apps/bridge-extension/dist'),
+    extensionDistPath: EXTENSION_DIR,
+    extensionExists: fs.existsSync(EXTENSION_DIR),
+    storeLinks: {
+      edgeStoreUrl: process.env.EDGE_STORE_URL || EXTENSION_STORE_LINKS.edgeStoreUrl,
+      chromeStoreUrl: process.env.CHROME_STORE_URL || EXTENSION_STORE_LINKS.chromeStoreUrl,
+      releasesUrl: EXTENSION_STORE_LINKS.releasesUrl,
+    },
     brand,
     ai: {
       provider: ai.provider,
@@ -472,6 +481,47 @@ app.post('/api/bridge/open-tab', async (c) => {
   return c.json({ opened: true, url })
 })
 
+app.post('/api/bridge/reveal-extension', (c) => {
+  if (!fs.existsSync(EXTENSION_DIR)) {
+    return c.json({ ok: false, error: '未找到本地扩展目录，请先运行 pnpm build 或使用绿色发行包' }, 404)
+  }
+  try {
+    if (process.platform === 'darwin') {
+      execFile('open', [EXTENSION_DIR])
+    } else if (process.platform === 'win32') {
+      execFile('explorer', [EXTENSION_DIR])
+    } else {
+      execFile('xdg-open', [EXTENSION_DIR])
+    }
+    return c.json({ ok: true, path: EXTENSION_DIR })
+  } catch (err) {
+    return c.json({ ok: false, error: (err as Error).message }, 500)
+  }
+})
+
+app.get('/api/bridge/extension-zip', async (c) => {
+  if (!fs.existsSync(EXTENSION_DIR)) {
+    return c.json({ error: '未找到本地扩展目录' }, 404)
+  }
+  const zip = new JSZip()
+  const addDir = (dir: string, relBase: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      const rel = relBase ? `${relBase}/${entry.name}` : entry.name
+      if (entry.isDirectory()) addDir(full, rel)
+      else if (entry.isFile()) zip.file(rel, fs.readFileSync(full))
+    }
+  }
+  addDir(EXTENSION_DIR, 'article-sync-bridge-extension')
+  const buf = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+  return new Response(new Uint8Array(buf), {
+    headers: {
+      'Content-Type': 'application/zip',
+      'Content-Disposition': 'attachment; filename="article-sync-bridge-extension.zip"',
+    },
+  })
+})
+
 // ================= Sync Execution & Records =================
 
 app.post('/api/sync', async (c) => {
@@ -557,10 +607,9 @@ app.post('/api/ai/adapt', async (c) => {
   }
 })
 
-// ================= Serve Built Web UI (Production Mode) =================
+// ================= Serve Built Web UI (Production / Portable Mode) =================
 
-const webDistDir = path.join(REPO_ROOT, 'apps/web/dist')
-if (fs.existsSync(webDistDir)) {
+if (fs.existsSync(WEB_DIST_DIR)) {
   const mimeTypes: Record<string, string> = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'application/javascript; charset=utf-8',
@@ -572,11 +621,11 @@ if (fs.existsSync(webDistDir)) {
   }
   app.get('*', (c) => {
     const reqPath = c.req.path === '/' ? '/index.html' : c.req.path
-    const candidate = path.join(webDistDir, reqPath)
+    const candidate = path.join(WEB_DIST_DIR, reqPath)
     const fileToServe =
       fs.existsSync(candidate) && fs.statSync(candidate).isFile()
         ? candidate
-        : path.join(webDistDir, 'index.html')
+        : path.join(WEB_DIST_DIR, 'index.html')
     const ext = path.extname(fileToServe)
     const content = fs.readFileSync(fileToServe)
     return new Response(content, {

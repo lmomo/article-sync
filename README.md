@@ -88,12 +88,30 @@ article-sync/
 
 ## 快速启动
 
-### 环境要求
+### 方式一：无开发经验 / 小白免安装绿色版（推荐）
+
+**无需安装 Node.js、pnpm、Git，无需敲任何命令！**
+
+1. 前往 **[GitHub Releases](https://github.com/lmomo/article-sync/releases)** 下载对应系统的免安装绿色包：
+   - **macOS（Apple Silicon M 系列）**：`ArticleSync-mac-arm64-*.zip`
+   - **macOS（Intel 芯片）**：`ArticleSync-mac-x64-*.zip`
+   - **Windows（64 位）**：`ArticleSync-win-x64-*.zip`
+2. 解压后双击 **`Start-ArticleSync.command`（Mac）** 或 **`Start-ArticleSync.bat`（Windows）**，会自动弹出浏览器打开 `http://127.0.0.1:3456`。
+   > macOS 首次如遇“无法验证开发者”提示，右键点击 `Start-ArticleSync.command` → 选择「打开」即可。
+3. **安装浏览器桥接扩展（只需一次，支持商店 / 离线双模式）**：
+   - **商店一键安装**：进入管理后台左下角「桥接与设置」→「应用商店一键安装」（推荐 Edge 商店，免费免魔法直连；开发者上架指引见 [docs/STORE_PUBLISH.md](docs/STORE_PUBLISH.md)）。
+   - **离线安装包加载**：绿色包内已自带 `chrome-extension/` 文件夹，在后台「桥接与设置」点击 **「打开本地扩展文件夹」**，打开 Chrome/Edge 扩展页开启开发者模式后直接拖入加载即可（也支持在后台一键下载离线 ZIP）。
+
+---
+
+### 方式二：开发者本地源码运行与自行打包
+
+#### 环境要求
 - **Node.js >= 22.13**（推荐 **Node 24**，使用内置 `node:sqlite`，零 C++ 原生编译依赖）
 - **pnpm >= 9**
 - **Chrome / Edge** 等 Chromium 内核浏览器
 
-### 1. 安装与构建
+#### 1. 安装与构建
 
 ```bash
 # 如使用 nvm，请先切换到 Node 24
@@ -106,23 +124,30 @@ pnpm install
 pnpm build
 ```
 
-### 2. 启动本地服务
+#### 2. 启动本地服务
 
 ```bash
-# 方式 A：单端口运行（推荐，前后端一体）→ 浏览器打开 http://127.0.0.1:3456
+# 单端口运行（推荐，前后端一体）→ 浏览器打开 http://127.0.0.1:3456
 pnpm start
 
-# 方式 B：开发热更新模式（后端 3456 + 前端 5173）→ 浏览器打开 http://127.0.0.1:5173
+# 开发热更新模式（后端 3456 + 前端 5173）→ 浏览器打开 http://127.0.0.1:5173
 pnpm dev
 ```
 
-### 3. 加载极简 Chrome 桥接扩展（仅需操作一次）
+#### 3. 本地打包免环境绿色包 / 商店扩展 ZIP
 
-1. 在 Chrome 地址栏打开 `chrome://extensions`，开启右上角 **「开发者模式」**。
-2. 点击 **「加载已解压的扩展程序」**，选择目录：`apps/bridge-extension/dist`。
-3. 回到 Web 管理后台，左下角自动变绿显示 **「Chrome 桥接在线」**，去「平台与账号」点一次 **「一键检测全部登录态」** 即可开始使用！
+```bash
+# 打包当前系统的免安装绿色包 + 独立扩展 ZIP（输出至 release/）
+pnpm package:portable
 
-> 桥接扩展默认仅在本地 `127.0.0.1:3456` 通信，用于安全复用浏览器已有 Cookie 与打开目标页面。后续修改平台适配器逻辑都在本地服务生效，仅当扩展自身升级时在 `chrome://extensions` 点一次刷新按钮即可。
+# 一次性打包 mac-arm64 + mac-x64 + win-x64 全平台绿色包
+node scripts/build-portable.mjs --target=all
+
+# 仅打包用于 Edge / Chrome 商店上传或离线安装的扩展 ZIP
+pnpm package:ext
+```
+
+> 推送 `v*` 标签（例如 `git tag v1.0.0 && git push origin v1.0.0`）会自动触发 `.github/workflows/release.yml`，由 GitHub Actions 自动构建 macOS（ARM64 / Intel）、Windows 绿色包和独立扩展包并发布到 Releases。
 
 ---
 

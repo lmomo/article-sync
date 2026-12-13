@@ -8,6 +8,7 @@ import {
   type AiImagePromptItem,
   type AiRiskIssue,
   type AiSettings,
+  type AiSummaryCandidate,
   type AiTitleCandidate,
 } from '@article-sync/shared'
 import { getAiSettings } from './db.js'
@@ -370,6 +371,34 @@ ${snippet}`,
 正文：
 ${snippet}`,
       }
+
+    case 'summary':
+      return {
+        system:
+          '你是资深中文内容编辑，擅长提炼高信息密度的文章摘要。只输出合法 JSON 对象，不要包含额外说明文字。',
+        user: `请根据下面这篇文章的标题与最新正文，生成精炼、准确、吸引点击的中文文章摘要，用于微信公众号、掘金、CSDN、B站专栏、微博、博客园等平台分发。
+
+严格要求：
+1. summary（推荐默认摘要）：严格控制在 60~95 个中文字符（精准契合掘金直发 50~100 字要求与公众号摘要限制），直击文章解决的核心问题、关键方法或结论，拒绝“本文介绍了…”等空洞套话，绝不出现 Markdown 符号（#、**、\`\`\`）。
+2. candidates：同时给出 3 个不同侧重的候选版本（每条均严格控制在 55~95 字）：
+   - 精炼干货（掘金/CSDN）：突出核心原理、实战方法与结果收益
+   - 导读吸睛（公众号/知乎）：带一点场景痛点或悬念，吸引点开阅读
+   - 简明速览（B站/微博）：节奏轻快、口语化、一眼看懂亮点
+
+严格输出 JSON：
+{
+  "summary": "推荐默认摘要（60~95字）",
+  "candidates": [
+    { "style": "精炼干货（掘金/CSDN）", "summary": "..." },
+    { "style": "导读吸睛（公众号/知乎）", "summary": "..." },
+    { "style": "简明速览（B站/微博）", "summary": "..." }
+  ]
+}
+
+文章标题：${title || '未命名'}
+正文：
+${snippet}`,
+      }
   }
 }
 
@@ -486,6 +515,26 @@ export async function runAiAssist(
           ? (parsed.imagePrompts as AiImagePromptItem[])
           : [],
       }
+
+    case 'summary': {
+      const candidates: AiSummaryCandidate[] = Array.isArray(parsed.candidates)
+        ? (parsed.candidates as Array<{ style?: unknown; summary?: unknown }>)
+            .map((c) => ({
+              style: String(c?.style || '推荐风格').trim(),
+              summary: String(c?.summary || '').trim(),
+            }))
+            .filter((c) => Boolean(c.summary))
+        : []
+      const primary =
+        typeof parsed.summary === 'string' && parsed.summary.trim()
+          ? parsed.summary.trim()
+          : candidates[0]?.summary || ''
+      return {
+        ...base,
+        summary: primary,
+        summaryCandidates: candidates,
+      }
+    }
   }
 }
 

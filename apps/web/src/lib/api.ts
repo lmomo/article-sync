@@ -66,6 +66,12 @@ export interface SettingsResponse {
   bridgeToken: string
   bridgeWsUrl: string
   extensionDistPath: string
+  extensionExists: boolean
+  storeLinks: {
+    edgeStoreUrl: string
+    chromeStoreUrl: string
+    releasesUrl: string
+  }
   brand: BrandSettings
   ai: {
     provider: string
@@ -194,6 +200,11 @@ export const api = {
     req<{ opened: boolean; url: string }>('/api/bridge/open-tab', {
       method: 'POST',
       body: JSON.stringify({ url }),
+    }),
+
+  revealExtensionFolder: () =>
+    req<{ ok: boolean; path?: string; error?: string }>('/api/bridge/reveal-extension', {
+      method: 'POST',
     }),
 
   runSync: (articleId: string, platforms: PlatformId[]) =>

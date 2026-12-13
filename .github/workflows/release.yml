@@ -1,0 +1,89 @@
+name: Build & Publish Portable Releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '发行版本号（如 v1.0.0）'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    name: Build macOS (ARM64 + Intel) & Extension ZIP
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - name: Build portable bundles for mac-arm64 & mac-x64
+        env:
+          RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+        run: node scripts/build-portable.mjs --target=mac-arm64,mac-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-mac
+          path: release/*.zip
+
+  build-win:
+    name: Build Windows (x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - name: Build portable bundle for win-x64
+        env:
+          RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+        run: node scripts/build-portable.mjs --target=win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-win
+          path: release/ArticleSync-win-x64-*.zip
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-mac, build-win]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: List release assets
+        run: ls -lh artifacts
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version || github.ref_name }}
+          name: Article Sync ${{ inputs.version || github.ref_name }}
+          files: artifacts/*.zip
+          body: |
+            ## 🚀 免安装绿色版下载（无需安装 Node.js / 编程环境）
+
+            请根据你的电脑系统下载对应的压缩包，解压后双击即可使用：
+            - **macOS (Apple Silicon M1/M2/M3/M4)**：`ArticleSync-mac-arm64-*.zip` → 解压后双击 `Start-ArticleSync.command`
+            - **macOS (Intel 芯片)**：`ArticleSync-mac-x64-*.zip` → 解压后双击 `Start-ArticleSync.command`
+            - **Windows (64位)**：`ArticleSync-win-x64-*.zip` → 解压后双击 `Start-ArticleSync.bat`
+
+            ## 🔌 浏览器桥接扩展（商店版 / 离线版）
+            - **绿色包内已自带** `chrome-extension/` 离线文件夹，打开软件后在「桥接与设置」点「打开本地扩展文件夹」即可一键加载。
+            - **独立扩展 ZIP**：`article-sync-bridge-extension-*.zip`（可用于离线安装或上传 Edge / Chrome 扩展商店）。

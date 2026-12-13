@@ -34,6 +34,7 @@ export const SyncProgressDrawer: React.FC<Props> = ({
   onRetryFailed,
 }) => {
   const [expandedLogs, setExpandedLogs] = useState<Record<string, boolean>>({})
+  const [openingAll, setOpeningAll] = useState(false)
 
   if (!open) return null
 
@@ -50,8 +51,6 @@ export const SyncProgressDrawer: React.FC<Props> = ({
   const completedUrls = platforms
     .map((pid) => (progressMap[pid]?.record || recordByPlatform.get(pid))?.remoteUrl)
     .filter((u): u is string => Boolean(u))
-
-  const [openingAll, setOpeningAll] = useState(false)
 
   const openRemoteUrl = async (url: string) => {
     const res = await api.openTab(url).catch(() => ({ opened: false, url }))
@@ -98,6 +97,7 @@ export const SyncProgressDrawer: React.FC<Props> = ({
         <div className="flex-1 space-y-3 overflow-y-auto p-5">
           {platforms.map((pid) => {
             const rule = PLATFORM_RULES[pid]
+            if (!rule) return null
             const evt = progressMap[pid]
             const rec = evt?.record || recordByPlatform.get(pid)
             const status = rec?.status || (running ? 'running' : 'idle')

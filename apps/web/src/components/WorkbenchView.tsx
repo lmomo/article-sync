@@ -3,6 +3,7 @@ import {
   AlertCircle,
   BookmarkPlus,
   Check,
+  Copy,
   Download,
   Eraser,
   FilePlus2,
@@ -12,6 +13,7 @@ import {
   Image as ImageIcon,
   LayoutList,
   Loader2,
+  RefreshCw,
   Search,
   Send,
   ShieldAlert,
@@ -27,6 +29,7 @@ import {
   PLATFORM_ORDER,
   PLATFORM_RULES,
   type AiAssistAction,
+  type AiSummaryCandidate,
   type Article,
   type BrandSettings,
   type CleanOptions,
@@ -152,6 +155,17 @@ export const WorkbenchView: React.FC<Props> = ({
   const [aiDrawerOpen, setAiDrawerOpen] = useState(false)
   const [aiInitialAction, setAiInitialAction] = useState<AiAssistAction>('adapt_all')
 
+  // Summary inline refresh & AI generation
+  const [updatingSummary, setUpdatingSummary] = useState(false)
+  const [generatingAiSummary, setGeneratingAiSummary] = useState(false)
+  const [aiSummaryCandidates, setAiSummaryCandidates] = useState<AiSummaryCandidate[]>([])
+  const [summaryNotice, setSummaryNotice] = useState<{
+    type: 'info' | 'warn' | 'error'
+    text: string
+    promptToCopy?: string
+  } | null>(null)
+  const [copiedSummaryPrompt, setCopiedSummaryPrompt] = useState(false)
+
   // Pre-flight modal
   const [preflightOpen, setPreflightOpen] = useState(false)
   const [preflightIssues, setPreflightIssues] = useState<PreflightIssue[]>([])
@@ -237,6 +251,8 @@ export const WorkbenchView: React.FC<Props> = ({
     setTags(found.tags || [])
     setCleanOptions(found.cleanOptions)
     setUndoSnapshot(null)
+    setAiSummaryCandidates([])
+    setSummaryNotice(null)
     hasUserEditedConfigsRef.current = true
     isDirtyRef.current = false
 
@@ -333,6 +349,82 @@ export const WorkbenchView: React.FC<Props> = ({
     runCleanPreview(rawMarkdown, cleanOptions, undefined, true)
   }
 
+  const handleRefreshSummaryFromContent = async () => {
+    if (!rawMarkdown.trim()) {
+      setSummaryNotice({ type: 'warn', text: '请先在上方输入或粘贴文章正文，再提取摘要' })
+      return
+    }
+    setUpdatingSummary(true)
+    setSummaryNotice(null)
+    try {
+      const res = await api.cleanMarkdown(rawMarkdown, cleanOptions, title || undefined)
+      setPreview(res)
+      setCleanedMarkdown(res.cleanedMarkdown)
+      if (res.summary && res.summary.trim()) {
+        markDirty()
+        setSummary(res.summary.trim())
+        setAiSummaryCandidates([])
+        setSummaryNotice({
+          type: 'info',
+          text: `已根据修改后的最新正文重新提取摘要（${res.summary.trim().length} 字）`,
+        })
+      } else {
+        setSummaryNotice({
+          type: 'warn',
+          text: '当前正文未能提取出纯文本摘要，请尝试补充正文或使用「AI 生成摘要」',
+        })
+      }
+    } catch (err) {
+      setSummaryNotice({
+        type: 'error',
+        text: `更新摘要失败：${(err as Error).message}`,
+      })
+    } finally {
+      setUpdatingSummary(false)
+    }
+  }
+
+  const handleAiGenerateSummary = async () => {
+    const content = (cleanedMarkdown || rawMarkdown).trim()
+    if (!content) {
+      setSummaryNotice({ type: 'warn', text: '请先在上方输入或粘贴文章正文，再调用 AI 生成摘要' })
+      return
+    }
+    setGeneratingAiSummary(true)
+    setSummaryNotice(null)
+    setCopiedSummaryPrompt(false)
+    try {
+      const res = await api.aiAssist('summary', title || preview?.title || '', content)
+      if (!res.usedAi) {
+        setSummaryNotice({
+          type: 'warn',
+          text: '当前尚未配置大模型 API Key（可在「桥接与设置」配置国产/本地模型），或直接复制提示词给外部大模型生成：',
+          promptToCopy: res.promptForCopy,
+        })
+        return
+      }
+      const nextSummary = (res.summary || res.summaryCandidates?.[0]?.summary || '').trim()
+      if (!nextSummary) {
+        setSummaryNotice({ type: 'error', text: '模型未返回有效摘要，请重试' })
+        return
+      }
+      markDirty()
+      setSummary(nextSummary)
+      setAiSummaryCandidates(res.summaryCandidates || [])
+      setSummaryNotice({
+        type: 'info',
+        text: `已由 ${res.providerName || 'AI'}${res.model ? ` (${res.model})` : ''} 生成摘要（${nextSummary.length} 字）`,
+      })
+    } catch (err) {
+      setSummaryNotice({
+        type: 'error',
+        text: `AI 生成摘要失败：${(err as Error).message}`,
+      })
+    } finally {
+      setGeneratingAiSummary(false)
+    }
+  }
+
   const handleNewBlankArticle = () => {
     setCurrentId(null)
     setTitle('')
@@ -344,6 +436,8 @@ export const WorkbenchView: React.FC<Props> = ({
     setPreview(null)
     setLastSavedAt(null)
     setUndoSnapshot(null)
+    setAiSummaryCandidates([])
+    setSummaryNotice(null)
     setArticleSyncStatus({})
     hasUserEditedConfigsRef.current = false
     isDirtyRef.current = false
@@ -735,7 +829,14 @@ export const WorkbenchView: React.FC<Props> = ({
     const targets = overrideTargets || selectedPlatforms
     if (targets.length === 0 || !rawMarkdown.trim()) return
 
-    const savedArticle = await persistArticle()
+    let savedArticle: Article
+    try {
+      savedArticle = await persistArticle()
+    } catch (err) {
+      alert(`保存文章失败：${(err as Error).message}`)
+      return
+    }
+
     onResetLiveProgress()
     setSyncTargets(targets)
     setSyncRecords([])
@@ -1149,10 +1250,38 @@ export const WorkbenchView: React.FC<Props> = ({
 
           {/* Summary input */}
           <div className="mt-3">
-            <div className="mb-1 flex items-center justify-between text-xs">
-              <span className="font-medium text-slate-700">
-                文章摘要（用于公众号 / 掘金 / CSDN / B站 / 微博 / 博客园）
-              </span>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-medium text-slate-700">
+                  文章摘要（用于公众号 / 掘金 / CSDN / B站 / 微博 / 博客园）
+                </span>
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleRefreshSummaryFromContent}
+                    disabled={updatingSummary || generatingAiSummary || !rawMarkdown.trim()}
+                    title="根据当前修改后的最新正文重新提取摘要"
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <RefreshCw className={`h-3 w-3 ${updatingSummary ? 'animate-spin text-blue-600' : 'text-slate-500'}`} />
+                    {updatingSummary ? '更新中…' : '更新摘要'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAiGenerateSummary}
+                    disabled={generatingAiSummary || updatingSummary || !rawMarkdown.trim()}
+                    title="调用已配置的大模型提炼 60~95 字高信息密度摘要，并提供 3 种风格可选"
+                    className="inline-flex items-center gap-1 rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700 shadow-sm transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    {generatingAiSummary ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3 w-3 text-violet-600" />
+                    )}
+                    {generatingAiSummary ? 'AI 生成中…' : 'AI 生成摘要'}
+                  </button>
+                </div>
+              </div>
               <span
                 className={`text-[11px] ${
                   summary.length >= 50 && summary.length <= 100
@@ -1170,9 +1299,95 @@ export const WorkbenchView: React.FC<Props> = ({
                 markDirty()
                 setSummary(e.target.value)
               }}
-              placeholder="粘贴正文后自动生成摘要，可手动精简修改…"
+              placeholder="粘贴正文后自动生成摘要；修改正文后可点「更新摘要」或「AI 生成摘要」…"
               className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500 focus:bg-white"
             />
+
+            {/* AI multi-style summary switcher */}
+            {aiSummaryCandidates.length > 1 && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span className="font-medium text-violet-700">AI 候选风格：</span>
+                {aiSummaryCandidates.map((cand, idx) => {
+                  const isActive = summary.trim() === cand.summary.trim()
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        markDirty()
+                        setSummary(cand.summary)
+                      }}
+                      title={cand.summary}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition ${
+                        isActive
+                          ? 'border-violet-500 bg-violet-600 font-medium text-white'
+                          : 'border-violet-200 bg-violet-50/70 text-violet-800 hover:bg-violet-100'
+                      }`}
+                    >
+                      <span>{cand.style}</span>
+                      <span className={`text-[10px] ${isActive ? 'text-violet-100' : 'text-violet-500'}`}>
+                        {cand.summary.length}字
+                      </span>
+                    </button>
+                  )
+                })}
+                <button
+                  type="button"
+                  onClick={() => setAiSummaryCandidates([])}
+                  className="ml-auto rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  title="收起候选风格"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+
+            {/* Inline status / fallback notice */}
+            {summaryNotice && (
+              <div
+                className={`mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[11px] ${
+                  summaryNotice.type === 'error'
+                    ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
+                    : summaryNotice.type === 'warn'
+                      ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
+                      : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                }`}
+              >
+                <span className="leading-relaxed">{summaryNotice.text}</span>
+                <div className="flex items-center gap-1.5">
+                  {summaryNotice.promptToCopy && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await navigator.clipboard.writeText(summaryNotice.promptToCopy!)
+                        setCopiedSummaryPrompt(true)
+                        setTimeout(() => setCopiedSummaryPrompt(false), 2000)
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 font-medium text-amber-900 shadow-sm ring-1 ring-amber-300 hover:bg-amber-100"
+                    >
+                      {copiedSummaryPrompt ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-600" />
+                          已复制提示词
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          复制提示词
+                        </>
+                      )}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSummaryNotice(null)}
+                    className="rounded p-0.5 opacity-70 hover:opacity-100"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

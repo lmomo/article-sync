@@ -9,11 +9,14 @@
     "dev:web": "pnpm --filter @article-sync/web dev",
     "build": "pnpm --filter @article-sync/shared build && pnpm --filter @article-sync/core build && pnpm --filter @article-sync/server build && pnpm --filter @article-sync/web build && pnpm --filter @article-sync/bridge-extension build",
     "build:ext": "pnpm --filter @article-sync/bridge-extension build",
+    "package:portable": "node scripts/build-portable.mjs",
+    "package:ext": "node scripts/build-portable.mjs --ext-only",
     "start": "pnpm --filter @article-sync/server start",
     "typecheck": "pnpm -r typecheck"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
+    "esbuild": "^0.25.0",
     "typescript": "^5.7.3"
   },
   "engines": {

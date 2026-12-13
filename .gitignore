@@ -1,6 +1,8 @@
 node_modules/
 dist/
 data/
+release/
+.cache/
 .DS_Store
 *.log
 .env

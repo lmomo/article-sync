@@ -2,7 +2,9 @@
   "manifest_version": 3,
   "name": "Article Sync 桥接助手",
   "version": "1.0.0",
-  "description": "极简本地桥接扩展：为 Article Sync 本地 Web 工作台安全复用浏览器登录态",
+  "description": "极简本地桥接扩展：为 Article Sync 本地 Web 工作台安全复用浏览器登录态，数据仅在本地 127.0.0.1 通信",
+  "homepage_url": "https://github.com/lmomo/article-sync",
+  "minimum_chrome_version": "116",
   "icons": {
     "16": "icon-16.png",
     "48": "icon-48.png",

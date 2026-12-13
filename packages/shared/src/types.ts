@@ -352,6 +352,7 @@ export type AiAssistAction =
   | 'format_enhance'
   | 'xhs_cards'
   | 'image_prompts'
+  | 'summary'
 
 export interface AiAdaptResult {
   usedAi: boolean
@@ -399,6 +400,11 @@ export interface AiImagePromptItem {
   negativePrompt: string
 }
 
+export interface AiSummaryCandidate {
+  style: string
+  summary: string
+}
+
 export interface AiAssistResponse {
   action: AiAssistAction
   usedAi: boolean
@@ -425,4 +431,7 @@ export interface AiAssistResponse {
   xhsTags?: string[]
   /** image_prompts */
   imagePrompts?: AiImagePromptItem[]
+  /** summary */
+  summary?: string
+  summaryCandidates?: AiSummaryCandidate[]
 }

@@ -3,7 +3,9 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
   ExternalLink,
+  FolderOpen,
   HardDrive,
   Image as ImageIcon,
   Loader2,
@@ -11,6 +13,7 @@ import {
   RefreshCw,
   Save,
   Sparkles,
+  Store,
   Trash2,
   Wifi,
   XCircle,
@@ -43,6 +46,8 @@ export const SettingsView: React.FC<Props> = ({
   const [aiModel, setAiModel] = useState('deepseek-chat')
 
   const [copiedPath, setCopiedPath] = useState(false)
+  const [installTab, setInstallTab] = useState<'offline' | 'store'>('offline')
+  const [revealMsg, setRevealMsg] = useState('')
   const [savedNotice, setSavedNotice] = useState(false)
   const [testingAi, setTestingAi] = useState(false)
   const [fetchingModels, setFetchingModels] = useState(false)
@@ -64,6 +69,9 @@ export const SettingsView: React.FC<Props> = ({
       setProvider(s.ai.provider || 'deepseek')
       setAiBaseUrl(s.ai.baseUrl || 'https://api.deepseek.com/v1')
       setAiModel(s.ai.model || 'deepseek-chat')
+      if (s.storeLinks?.edgeStoreUrl || s.storeLinks?.chromeStoreUrl) {
+        setInstallTab('store')
+      }
     })
     api.getAssetsStats().then(setAssetStats).catch(() => {})
   }, [])
@@ -205,36 +213,173 @@ export const SettingsView: React.FC<Props> = ({
           </span>
         </div>
 
-        <ol className="space-y-2 rounded-xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-700">
-          <li>
-            <strong>1. 打开 Chrome 扩展管理页：</strong>地址栏输入{' '}
-            <code className="rounded bg-slate-200 px-1.5 py-0.5">chrome://extensions</code>，开启右上角「开发者模式」。
-          </li>
-          <li>
-            <strong>2. 加载已解压的扩展程序：</strong>选择以下构建目录：
-            <div className="mt-1.5 flex items-center gap-2">
-              <code className="flex-1 truncate rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-[11px] text-slate-800">
-                {settings?.extensionDistPath || 'apps/bridge-extension/dist'}
-              </code>
+        {/* Dual Installation Mode Tabs: Store vs Offline */}
+        <div className="mb-3 flex items-center gap-1.5 rounded-xl bg-slate-100 p-1 text-xs">
+          <button
+            type="button"
+            onClick={() => setInstallTab('store')}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 font-semibold transition ${
+              installTab === 'store'
+                ? 'bg-white text-blue-700 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Store className="h-3.5 w-3.5" />
+            方式一：应用商店一键安装（最简单）
+          </button>
+          <button
+            type="button"
+            onClick={() => setInstallTab('offline')}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 font-semibold transition ${
+              installTab === 'offline'
+                ? 'bg-white text-blue-700 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Download className="h-3.5 w-3.5" />
+            方式二：离线安装包加载（免魔法·立即可用）
+          </button>
+        </div>
+
+        {installTab === 'store' ? (
+          <div className="space-y-3 rounded-xl bg-slate-50 p-4 text-xs text-slate-700">
+            <p className="leading-relaxed text-slate-600">
+              从官方扩展商店一键安装「Article Sync 桥接助手」，无需开启开发者模式，自动更新无弹窗：
+            </p>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {settings?.storeLinks?.edgeStoreUrl ? (
+                <a
+                  href={settings.storeLinks.edgeStoreUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between rounded-xl border border-blue-200 bg-white px-4 py-3 font-semibold text-blue-700 hover:bg-blue-50"
+                >
+                  <div>
+                    <div>Microsoft Edge 外接程序商店</div>
+                    <div className="mt-0.5 text-[11px] font-normal text-slate-500">
+                      推荐 · 国内免魔法直连安装
+                    </div>
+                  </div>
+                  <ExternalLink className="h-4 w-4 shrink-0" />
+                </a>
+              ) : (
+                <div className="flex items-center justify-between rounded-xl border border-dashed border-slate-300 bg-white/80 px-4 py-3 text-slate-500">
+                  <div>
+                    <div className="font-semibold text-slate-700">Microsoft Edge 外接程序商店</div>
+                    <div className="mt-0.5 text-[11px]">
+                      待上架（可先切右侧「离线安装包」立即可用）
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {settings?.storeLinks?.chromeStoreUrl ? (
+                <a
+                  href={settings.storeLinks.chromeStoreUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between rounded-xl border border-emerald-200 bg-white px-4 py-3 font-semibold text-emerald-700 hover:bg-emerald-50"
+                >
+                  <div>
+                    <div>Chrome 网上应用店</div>
+                    <div className="mt-0.5 text-[11px] font-normal text-slate-500">
+                      Chrome 浏览器官方商店一键安装
+                    </div>
+                  </div>
+                  <ExternalLink className="h-4 w-4 shrink-0" />
+                </a>
+              ) : (
+                <div className="flex items-center justify-between rounded-xl border border-dashed border-slate-300 bg-white/80 px-4 py-3 text-slate-500">
+                  <div>
+                    <div className="font-semibold text-slate-700">Chrome 网上应用店</div>
+                    <div className="mt-0.5 text-[11px]">
+                      待上架（见仓库 docs/STORE_PUBLISH.md 上架指引）
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="flex items-center justify-between pt-1 text-[11px] text-slate-500">
+              <span>也可前往 GitHub Releases 下载最新免安装绿色包与独立扩展 ZIP。</span>
+              {settings?.storeLinks?.releasesUrl && (
+                <a
+                  href={settings.storeLinks.releasesUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline"
+                >
+                  GitHub Releases
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3 rounded-xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-700">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(settings?.extensionDistPath || '')
-                  setCopiedPath(true)
-                  setTimeout(() => setCopiedPath(false), 1800)
+                onClick={async () => {
+                  setRevealMsg('')
+                  try {
+                    const res = await api.revealExtensionFolder()
+                    setRevealMsg(res.ok ? '✅ 已为你打开扩展所在文件夹，直接拖入浏览器即可' : res.error || '打开失败')
+                  } catch (err) {
+                    setRevealMsg((err as Error).message)
+                  }
                 }}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
               >
-                {copiedPath ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                {copiedPath ? '已复制' : '复制路径'}
+                <FolderOpen className="h-3.5 w-3.5" />
+                打开本地扩展文件夹
               </button>
+
+              <a
+                href="/api/bridge/extension-zip"
+                download="article-sync-bridge-extension.zip"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              >
+                <Download className="h-3.5 w-3.5" />
+                下载离线扩展 ZIP 包
+              </a>
+
+              {revealMsg && <span className="text-[11px] text-emerald-700">{revealMsg}</span>}
             </div>
-          </li>
-          <li>
-            <strong>3. 自动绿灯上线：</strong>默认连接{' '}
-            <code className="rounded bg-slate-200 px-1 py-0.5">{settings?.bridgeWsUrl}</code>，后续新增/升级平台适配器无需重装扩展。
-          </li>
-        </ol>
+
+            <ol className="space-y-1.5">
+              <li>
+                <strong>1. 打开浏览器扩展页：</strong>Chrome 地址栏输入{' '}
+                <code className="rounded bg-slate-200 px-1.5 py-0.5">chrome://extensions</code>（Edge 输入{' '}
+                <code className="rounded bg-slate-200 px-1.5 py-0.5">edge://extensions</code>），打开{' '}
+                <strong>开发者模式</strong>。
+              </li>
+              <li>
+                <strong>2. 加载扩展目录：</strong>点击 <strong>「加载已解压的扩展程序」</strong>（或直接把打开的文件夹拖进页面），选择：
+                <div className="mt-1.5 flex items-center gap-2">
+                  <code className="flex-1 truncate rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-[11px] text-slate-800">
+                    {settings?.extensionDistPath || 'apps/bridge-extension/dist'}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(settings?.extensionDistPath || '')
+                      setCopiedPath(true)
+                      setTimeout(() => setCopiedPath(false), 1800)
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-slate-800"
+                  >
+                    {copiedPath ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                    {copiedPath ? '已复制' : '复制路径'}
+                  </button>
+                </div>
+              </li>
+              <li>
+                <strong>3. 自动绿灯上线：</strong>默认连接{' '}
+                <code className="rounded bg-slate-200 px-1 py-0.5">{settings?.bridgeWsUrl}</code>，装完自动显示「Chrome 桥接在线」。
+              </li>
+            </ol>
+          </div>
+        )}
 
         <div className="mt-4">
           <label className="mb-1 block text-xs font-medium text-slate-700">

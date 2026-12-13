@@ -22,10 +22,18 @@ import {
 } from '@article-sync/shared'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-// Resolve repo root -> <root>/data
+// Support portable release env vars while keeping monorepo defaults
 export const REPO_ROOT = path.resolve(__dirname, '../../..')
-export const DATA_DIR = path.join(REPO_ROOT, 'data')
+export const DATA_DIR = process.env.APP_DATA_DIR
+  ? path.resolve(process.env.APP_DATA_DIR)
+  : path.join(REPO_ROOT, 'data')
 export const ASSETS_DIR = path.join(DATA_DIR, 'assets')
+export const WEB_DIST_DIR = process.env.WEB_DIST_DIR
+  ? path.resolve(process.env.WEB_DIST_DIR)
+  : path.join(REPO_ROOT, 'apps/web/dist')
+export const EXTENSION_DIR = process.env.EXTENSION_DIR
+  ? path.resolve(process.env.EXTENSION_DIR)
+  : path.join(REPO_ROOT, 'apps/bridge-extension/dist')
 
 fs.mkdirSync(ASSETS_DIR, { recursive: true })
 
