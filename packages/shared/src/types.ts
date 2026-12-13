@@ -351,6 +351,7 @@ export type AiAssistAction =
   | 'risk_check'
   | 'format_enhance'
   | 'xhs_cards'
+  | 'image_prompts'
 
 export interface AiAdaptResult {
   usedAi: boolean
@@ -385,6 +386,19 @@ export interface AiCardOutline {
   bullets: string[]
 }
 
+export interface AiImagePromptItem {
+  id: string
+  scene: string
+  platforms: string[]
+  aspectRatio: string
+  recommendedSize: string
+  mjArFlag: string
+  compositionTip: string
+  promptZh: string
+  promptEn: string
+  negativePrompt: string
+}
+
 export interface AiAssistResponse {
   action: AiAssistAction
   usedAi: boolean
@@ -409,4 +423,6 @@ export interface AiAssistResponse {
   xhsCards?: AiCardOutline[]
   xhsCaption?: string
   xhsTags?: string[]
+  /** image_prompts */
+  imagePrompts?: AiImagePromptItem[]
 }

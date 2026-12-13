@@ -1027,6 +1027,14 @@ export const WorkbenchView: React.FC<Props> = ({
                 <LayoutList className="h-3 w-3 text-blue-600" />
                 排版增强
               </button>
+              <button
+                type="button"
+                onClick={() => openAiTool('image_prompts')}
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[11px] font-medium text-slate-700 ring-1 ring-violet-200 hover:bg-violet-50 hover:text-violet-700"
+              >
+                <ImageIcon className="h-3 w-3 text-emerald-600" />
+                生图提示词
+              </button>
             </div>
 
             {undoSnapshot && (

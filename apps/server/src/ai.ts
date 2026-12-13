@@ -5,6 +5,7 @@ import {
   type AiAssistAction,
   type AiAssistResponse,
   type AiCardOutline,
+  type AiImagePromptItem,
   type AiRiskIssue,
   type AiSettings,
   type AiTitleCandidate,
@@ -328,6 +329,47 @@ ${snippet}`,
 原文：
 ${snippet}`,
       }
+
+    case 'image_prompts':
+      return {
+        system: '你是资深视觉艺术指导与 AI 绘画提示词专家，精通即梦 AI、豆包生图、可灵、通义万相、Midjourney 与 Flux，并熟知国内各内容平台封面与配图的尺寸比例规范。只输出合法 JSON。',
+        user: `请根据以下文章的主题、情绪与核心观点，生成 5 套可直接复制到外部 AI 生图平台（即梦/豆包/可灵/Midjourney/Flux）使用的生图提示词，**必须严格区分不同平台的图片比例**：
+
+5 套固定配图规格：
+1. id: "cover_16_9"，scene: "横版通用文章封面"，platforms: ["掘金", "CSDN", "知乎", "B站专栏", "头条", "百家号", "微博"]，aspectRatio: "16:9"，recommendedSize: "1920×1080"，mjArFlag: "--ar 16:9"
+2. id: "cover_weixin"，scene: "微信公众号头图封面"，platforms: ["微信公众号"]，aspectRatio: "2.35:1"，recommendedSize: "900×383"，mjArFlag: "--ar 21:9"（构图必须核心主体严格居中、左右留安全背景，适配微信转发 1:1 居中裁切！）
+3. id: "cover_vertical"，scene: "小红书 / 抖音竖版吸睛封面"，platforms: ["小红书图文", "抖音图文"]，aspectRatio: "3:4"，recommendedSize: "1080×1440"，mjArFlag: "--ar 3:4"（构图上方或底部留出简洁留白区便于放标题，视觉冲击力强）
+4. id: "inline_concept"，scene: "正文核心概念插图"，platforms: ["全平台正文通用"]，aspectRatio: "4:3"，recommendedSize: "1600×1200"，mjArFlag: "--ar 4:3"（把文章最核心的技术/观点用隐喻或信息感插画具象化）
+5. id: "square_card"，scene: "方形次图 / 社交分享配图"，platforms: ["公众号次图", "微博配图", "知乎配图"]，aspectRatio: "1:1"，recommendedSize: "1080×1080"，mjArFlag: "--ar 1:1"
+
+每套提示词要求：
+- promptZh：高质量中文画面描述（主体、构图、光线、色彩、画风、细节），**末尾必须明确写上画面比例（如“，画面比例 16:9，无任何文字和水印”）**，适合直接粘贴即梦/豆包/可灵/通义万相。
+- promptEn：地道英文 Midjourney/Flux 提示词（描述画面细节、风格、光照、镜头、no text, no watermark），**末尾必须带上对应的 mjArFlag（如 --ar 16:9）**。
+- negativePrompt：英文+中文通用负向词（避免畸形文字、乱码、低清晰度、水印）。
+- compositionTip：一句话说明该比例的构图与平台避坑提醒。
+
+严格输出 JSON：
+{
+  "imagePrompts": [
+    {
+      "id": "cover_16_9",
+      "scene": "横版通用文章封面",
+      "platforms": ["掘金", "CSDN", "知乎", "B站专栏", "头条", "百家号", "微博"],
+      "aspectRatio": "16:9",
+      "recommendedSize": "1920×1080",
+      "mjArFlag": "--ar 16:9",
+      "compositionTip": "...",
+      "promptZh": "...",
+      "promptEn": "... --ar 16:9",
+      "negativePrompt": "text, watermark, logo, blurry, low quality, 文字, 水印, 乱码"
+    }
+  ]
+}
+
+文章标题：${title || '未命名'}
+正文：
+${snippet}`,
+      }
   }
 }
 
@@ -434,6 +476,14 @@ export async function runAiAssist(
         xhsCaption: typeof parsed.xhsCaption === 'string' ? parsed.xhsCaption.trim() : '',
         xhsTags: Array.isArray(parsed.xhsTags)
           ? parsed.xhsTags.map((t) => String(t).replace(/^#/, '').trim()).filter(Boolean)
+          : [],
+      }
+
+    case 'image_prompts':
+      return {
+        ...base,
+        imagePrompts: Array.isArray(parsed.imagePrompts)
+          ? (parsed.imagePrompts as AiImagePromptItem[])
           : [],
       }
   }
