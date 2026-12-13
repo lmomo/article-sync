@@ -48,10 +48,10 @@ export async function runMultiPlatformSync(
   const jobId = crypto.randomUUID()
   const records: SyncRecord[] = []
 
-  // Run API platforms with safe low concurrency (max 2), and run Xiaohongshu last sequentially
-  // because Xiaohongshu opens an active tab in Chrome.
-  const apiPlatforms = platformIds.filter((p) => p !== 'xiaohongshu')
-  const xhsPlatforms = platformIds.filter((p) => p === 'xiaohongshu')
+  // Run API platforms with safe low concurrency (max 2), and run page-assist platforms
+  // (Xiaohongshu, Toutiao, Douyin) sequentially afterwards so Chrome tabs don't fight for focus.
+  const apiPlatforms = platformIds.filter((p) => !PLATFORM_RULES[p].usesPageAssist)
+  const pageAssistPlatforms = platformIds.filter((p) => Boolean(PLATFORM_RULES[p].usesPageAssist))
 
   const executeOne = async (platformId: PlatformId): Promise<SyncRecord> => {
     const startedAt = Date.now()
@@ -106,8 +106,22 @@ export async function runMultiPlatformSync(
         addLog('info', `检测到已有历史草稿 ID (${existingPostId})，将尝试原地更新避免重复草稿`)
       }
 
+      // Append platform-specific custom footer (e.g. copyright/bio) without mutating master article
+      const settings = getPlatformSettings(platformId)
+      const footer = (settings.defaultFooter || '').trim()
+      const articleForPlatform: Article =
+        footer && !article.cleanedMarkdown.includes(footer)
+          ? {
+              ...article,
+              cleanedMarkdown: `${article.cleanedMarkdown.trim()}\n\n---\n\n${footer}`,
+            }
+          : article
+      if (footer) {
+        addLog('info', '已附加该平台预设的文末小尾巴 / 声明模板')
+      }
+
       const result = await adapter.sync({
-        article,
+        article: articleForPlatform,
         config,
         existingPostId,
         bridge: bridgeHub,
@@ -171,7 +185,7 @@ export async function runMultiPlatformSync(
     records.push(...batchResults)
   }
 
-  for (const pid of xhsPlatforms) {
+  for (const pid of pageAssistPlatforms) {
     const res = await executeOne(pid)
     records.push(res)
   }

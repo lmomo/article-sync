@@ -47,10 +47,30 @@ export const SyncProgressDrawer: React.FC<Props> = ({
     return rec?.status === 'failed'
   })
 
+  const completedUrls = platforms
+    .map((pid) => (progressMap[pid]?.record || recordByPlatform.get(pid))?.remoteUrl)
+    .filter((u): u is string => Boolean(u))
+
+  const [openingAll, setOpeningAll] = useState(false)
+
   const openRemoteUrl = async (url: string) => {
     const res = await api.openTab(url).catch(() => ({ opened: false, url }))
     if (!res.opened) {
       window.open(url, '_blank', 'noopener,noreferrer')
+    }
+  }
+
+  const handleOpenAllDrafts = async () => {
+    setOpeningAll(true)
+    try {
+      for (let i = 0; i < completedUrls.length; i++) {
+        await openRemoteUrl(completedUrls[i])
+        if (i < completedUrls.length - 1) {
+          await new Promise((r) => setTimeout(r, 350))
+        }
+      }
+    } finally {
+      setOpeningAll(false)
     }
   }
 
@@ -227,21 +247,33 @@ export const SyncProgressDrawer: React.FC<Props> = ({
           })}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3.5">
-          {!running && failedPlatforms.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => onRetryFailed(failedPlatforms)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-xs font-medium text-white hover:bg-rose-700"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              仅重试失败平台 ({failedPlatforms.length})
-            </button>
-          ) : (
-            <span className="text-xs text-slate-500">
-              {running ? '请保持 Chrome 浏览器运行…' : '全部任务已结束'}
-            </span>
-          )}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-5 py-3.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {!running && completedUrls.length > 1 && (
+              <button
+                type="button"
+                onClick={handleOpenAllDrafts}
+                disabled={openingAll}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                {openingAll ? '依次打开中…' : `一键打开全部草稿 (${completedUrls.length})`}
+              </button>
+            )}
+            {!running && failedPlatforms.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onRetryFailed(failedPlatforms)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-rose-700"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                仅重试失败 ({failedPlatforms.length})
+              </button>
+            )}
+            {running && (
+              <span className="text-xs text-slate-500">请保持 Chrome 浏览器运行…</span>
+            )}
+          </div>
           <button
             type="button"
             onClick={onClose}

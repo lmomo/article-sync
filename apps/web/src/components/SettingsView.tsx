@@ -4,25 +4,38 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
+  HardDrive,
+  Image as ImageIcon,
   Loader2,
   Plug,
   RefreshCw,
   Save,
   Sparkles,
+  Trash2,
   Wifi,
   XCircle,
 } from 'lucide-react'
-import { AI_PROVIDER_PRESETS, getProviderPreset } from '@article-sync/shared'
-import { api, type SettingsResponse } from '../lib/api'
+import { AI_PROVIDER_PRESETS, getProviderPreset, type CoverThemeId } from '@article-sync/shared'
+import { api, type AssetsStatsResponse, type SettingsResponse } from '../lib/api'
 
 interface Props {
   bridgeConnected: boolean
   extensionVersion?: string
+  onSettingsSaved?: () => void
 }
 
-export const SettingsView: React.FC<Props> = ({ bridgeConnected, extensionVersion }) => {
+export const SettingsView: React.FC<Props> = ({
+  bridgeConnected,
+  extensionVersion,
+  onSettingsSaved,
+}) => {
   const [settings, setSettings] = useState<SettingsResponse | null>(null)
   const [bridgeToken, setBridgeToken] = useState('')
+  const [watermark, setWatermark] = useState('')
+  const [defaultCoverTheme, setDefaultCoverTheme] = useState<CoverThemeId>('dark')
+  const [assetStats, setAssetStats] = useState<AssetsStatsResponse | null>(null)
+  const [cleaningAssets, setCleaningAssets] = useState(false)
+  const [cleanupNotice, setCleanupNotice] = useState('')
 
   const [provider, setProvider] = useState('deepseek')
   const [aiBaseUrl, setAiBaseUrl] = useState('https://api.deepseek.com/v1')
@@ -46,10 +59,13 @@ export const SettingsView: React.FC<Props> = ({ bridgeConnected, extensionVersio
     api.getSettings().then((s) => {
       setSettings(s)
       setBridgeToken(s.bridgeToken)
+      setWatermark(s.brand?.watermark || '')
+      setDefaultCoverTheme(s.brand?.defaultCoverTheme || 'dark')
       setProvider(s.ai.provider || 'deepseek')
       setAiBaseUrl(s.ai.baseUrl || 'https://api.deepseek.com/v1')
       setAiModel(s.ai.model || 'deepseek-chat')
     })
+    api.getAssetsStats().then(setAssetStats).catch(() => {})
   }, [])
 
   const currentPreset = getProviderPreset(provider)
@@ -93,6 +109,10 @@ export const SettingsView: React.FC<Props> = ({ bridgeConnected, extensionVersio
   const handleSave = async () => {
     await api.saveSettings({
       bridgeToken,
+      brand: {
+        watermark,
+        defaultCoverTheme,
+      },
       ai: {
         provider,
         baseUrl: aiBaseUrl,
@@ -104,7 +124,26 @@ export const SettingsView: React.FC<Props> = ({ bridgeConnected, extensionVersio
     setAiApiKey('')
     const fresh = await api.getSettings()
     setSettings(fresh)
+    onSettingsSaved?.()
     setTimeout(() => setSavedNotice(false), 2000)
+  }
+
+  const handleCleanupAssets = async () => {
+    setCleaningAssets(true)
+    setCleanupNotice('')
+    try {
+      const res = await api.cleanupOrphanAssets()
+      const mb = (res.freedBytes / (1024 * 1024)).toFixed(2)
+      setCleanupNotice(
+        res.deletedFiles > 0
+          ? `已清理 ${res.deletedFiles} 张孤立图片，释放 ${mb} MB 空间`
+          : '暂无超过 10 分钟的无引用孤立图片'
+      )
+      const fresh = await api.getAssetsStats()
+      setAssetStats(fresh)
+    } finally {
+      setCleaningAssets(false)
+    }
   }
 
   const handleTestAi = async () => {
@@ -484,6 +523,97 @@ export const SettingsView: React.FC<Props> = ({ bridgeConnected, extensionVersio
                 )}
               </div>
             )}
+          </div>
+        </div>
+      </div>
+
+      {/* Brand Watermark & Cover Theme + Local Asset Storage */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-1 flex items-center gap-2">
+            <ImageIcon className="h-4 w-4 text-blue-600" />
+            <h3 className="text-sm font-bold text-slate-900">个人品牌水印 & 封面默认风格</h3>
+          </div>
+          <p className="mb-3 text-xs text-slate-500">
+            一键生成 16:9 封面图与 3:4 知识卡片时，自动在角落印上你的个人标识。
+          </p>
+          <div className="space-y-3">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                角落品牌水印（留空则不显示）
+              </label>
+              <input
+                type="text"
+                value={watermark}
+                onChange={(e) => setWatermark(e.target.value)}
+                placeholder="例如：@你的昵称 或 公众号名"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                16:9 封面图默认视觉风格
+              </label>
+              <select
+                value={defaultCoverTheme}
+                onChange={(e) => setDefaultCoverTheme(e.target.value as CoverThemeId)}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500"
+              >
+                <option value="dark">暗黑极客风（默认）</option>
+                <option value="minimal">极简苹果白</option>
+                <option value="paper">暖纸书卷风</option>
+                <option value="sunset">霞光渐变杂志风</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div>
+            <div className="mb-1 flex items-center gap-2">
+              <HardDrive className="h-4 w-4 text-slate-600" />
+              <h3 className="text-sm font-bold text-slate-900">本地图库存储管理</h3>
+            </div>
+            <p className="mb-3 text-xs text-slate-500">
+              所有封面图、卡片图与粘图均存于本地 data/assets/，可随时清理未被引用的旧图。
+            </p>
+            <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs">
+              <div>
+                <div className="text-slate-400">总图片数</div>
+                <div className="mt-0.5 text-base font-bold text-slate-900">
+                  {assetStats?.totalFiles ?? 0} 张
+                </div>
+                <div className="text-[11px] text-slate-500">
+                  {((assetStats?.totalBytes || 0) / (1024 * 1024)).toFixed(2)} MB
+                </div>
+              </div>
+              <div>
+                <div className="text-slate-400">可清理孤立图片</div>
+                <div className="mt-0.5 text-base font-bold text-amber-600">
+                  {assetStats?.orphanFiles ?? 0} 张
+                </div>
+                <div className="text-[11px] text-slate-500">
+                  {((assetStats?.orphanBytes || 0) / (1024 * 1024)).toFixed(2)} MB
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="text-[11px] text-emerald-700">{cleanupNotice}</span>
+            <button
+              type="button"
+              onClick={handleCleanupAssets}
+              disabled={cleaningAssets}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+            >
+              {cleaningAssets ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Trash2 className="h-3.5 w-3.5" />
+              )}
+              清理孤立图片
+            </button>
           </div>
         </div>
       </div>

@@ -14,6 +14,7 @@
     "@article-sync/shared": "workspace:*",
     "@hono/node-server": "^1.13.8",
     "hono": "^4.7.1",
+    "jszip": "^3.10.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {

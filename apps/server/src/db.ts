@@ -8,9 +8,12 @@ import {
   type AiSettings,
   type Article,
   type AuthStatus,
+  type BrandSettings,
   type CleanOptions,
+  type CoverThemeId,
   type PlatformConfigMap,
   type PlatformId,
+  type PlatformPreset,
   type PlatformSettings,
   type PlatformTagItem,
   type PublishMode,
@@ -94,6 +97,13 @@ db.exec(`
   );
 `)
 
+// Safe schema migration for existing DBs
+try {
+  db.exec(`ALTER TABLE platform_settings ADD COLUMN default_footer TEXT NOT NULL DEFAULT ''`)
+} catch {
+  // Column already exists
+}
+
 // Seed default platform settings
 const insertPlatformStmt = db.prepare(`
   INSERT OR IGNORE INTO platform_settings (
@@ -164,6 +174,61 @@ export function saveAiSettings(settings: Partial<AiSettings>): AiSettings {
   if (settings.apiKey !== undefined) setAppSetting('ai_api_key', settings.apiKey.trim())
   if (settings.model !== undefined) setAppSetting('ai_model', settings.model.trim())
   return getAiSettings()
+}
+
+export function getBrandSettings(): BrandSettings {
+  const theme = getAppSetting('brand_cover_theme', 'dark') as CoverThemeId
+  return {
+    watermark: getAppSetting('brand_watermark', ''),
+    defaultCoverTheme: ['dark', 'minimal', 'paper', 'sunset'].includes(theme) ? theme : 'dark',
+  }
+}
+
+export function saveBrandSettings(patch: Partial<BrandSettings>): BrandSettings {
+  if (patch.watermark !== undefined) setAppSetting('brand_watermark', patch.watermark.trim())
+  if (patch.defaultCoverTheme !== undefined) {
+    setAppSetting('brand_cover_theme', patch.defaultCoverTheme)
+  }
+  return getBrandSettings()
+}
+
+const BUILTIN_PRESETS: PlatformPreset[] = [
+  {
+    id: 'builtin_tech',
+    name: '技术深度长文',
+    platforms: ['juejin', 'csdn', 'zhihu', 'cnblogs', 'cto51', 'segmentfault', 'oschina'],
+    builtin: true,
+  },
+  {
+    id: 'builtin_media',
+    name: '主流自媒体',
+    platforms: ['weixin', 'zhihu', 'toutiao', 'baijiahao', 'weibo', 'bilibili', 'jianshu'],
+    builtin: true,
+  },
+  {
+    id: 'builtin_cards',
+    name: '图文卡片流',
+    platforms: ['xiaohongshu', 'douyin_note', 'weibo', 'toutiao'],
+    builtin: true,
+  },
+]
+
+export function getPlatformPresets(): PlatformPreset[] {
+  const custom = safeJson<PlatformPreset[]>(getAppSetting('platform_presets_json', '[]'), [])
+  return [...BUILTIN_PRESETS, ...custom.filter((p) => !p.builtin)]
+}
+
+export function saveCustomPlatformPresets(customPresets: PlatformPreset[]): PlatformPreset[] {
+  const clean = customPresets
+    .filter((p) => !p.builtin && p.id && p.name && Array.isArray(p.platforms))
+    .map((p) => ({
+      id: p.id,
+      name: p.name.trim(),
+      platforms: p.platforms.filter((id) => PLATFORM_ORDER.includes(id)),
+      builtin: false,
+    }))
+  setAppSetting('platform_presets_json', JSON.stringify(clean))
+  return getPlatformPresets()
 }
 
 // ================= Articles =================
@@ -264,6 +329,7 @@ interface PlatformSettingsRow {
   default_category_name: string
   default_tags_json: string
   default_extra_json: string
+  default_footer?: string
   cached_auth_json: string | null
 }
 
@@ -276,6 +342,7 @@ function rowToPlatformSettings(row: PlatformSettingsRow): PlatformSettings {
     defaultCategoryName: row.default_category_name,
     defaultTags: safeJson<PlatformTagItem[]>(row.default_tags_json, []),
     defaultExtra: safeJson<Record<string, unknown>>(row.default_extra_json, {}),
+    defaultFooter: row.default_footer || '',
     cachedAuth: safeJson<AuthStatus | null>(row.cached_auth_json, null),
   }
 }
@@ -313,6 +380,7 @@ export function updatePlatformSettings(
       default_category_name = ?,
       default_tags_json = ?,
       default_extra_json = ?,
+      default_footer = ?,
       cached_auth_json = ?
     WHERE platform_id = ?
   `).run(
@@ -322,6 +390,7 @@ export function updatePlatformSettings(
     next.defaultCategoryName,
     JSON.stringify(next.defaultTags || []),
     JSON.stringify(next.defaultExtra || {}),
+    next.defaultFooter || '',
     next.cachedAuth ? JSON.stringify(next.cachedAuth) : null,
     platformId
   )

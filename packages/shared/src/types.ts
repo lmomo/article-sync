@@ -1,4 +1,22 @@
-export type PlatformId = 'juejin' | 'csdn' | 'zhihu' | 'bilibili' | 'xiaohongshu'
+export type PlatformId =
+  | 'weixin'
+  | 'zhihu'
+  | 'juejin'
+  | 'csdn'
+  | 'bilibili'
+  | 'xiaohongshu'
+  | 'toutiao'
+  | 'baijiahao'
+  | 'weibo'
+  | 'douyin_note'
+  | 'douyin_article'
+  | 'cnblogs'
+  | 'cto51'
+  | 'jianshu'
+  | 'segmentfault'
+  | 'oschina'
+
+export type PlatformGroup = 'media' | 'card' | 'tech'
 
 export type PublishMode = 'draft' | 'publish'
 
@@ -24,6 +42,7 @@ export interface ExtraFieldRule {
 
 export interface PlatformRule {
   id: PlatformId
+  group: PlatformGroup
   name: string
   shortName: string
   accentColor: string
@@ -35,8 +54,10 @@ export interface PlatformRule {
   riskNote: string
   supportsDirectPublish: boolean
   defaultPublishMode: PublishMode
-  /** 平台正文格式 */
-  contentFormat: 'markdown' | 'html' | 'xhs_note'
+  /** 平台正文格式：card_note 表示小红书/抖音图文这类 3:4 知识卡片图文 */
+  contentFormat: 'markdown' | 'html' | 'card_note'
+  /** 是否通过打开 Chrome 真实标签页进行安全填充 */
+  usesPageAssist?: boolean
   /** 标题字数上限 */
   maxTitleLength: number
   /** 正文字数上限（可选，小红书为 1000） */
@@ -145,7 +166,23 @@ export interface PlatformSettings {
   defaultCategoryName: string
   defaultTags: PlatformTagItem[]
   defaultExtra: Record<string, unknown>
+  /** 按平台定制的文末小尾巴/声明模板（留空则不追加，避免高风控平台引流） */
+  defaultFooter?: string
   cachedAuth: AuthStatus | null
+}
+
+export interface PlatformPreset {
+  id: string
+  name: string
+  platforms: PlatformId[]
+  builtin?: boolean
+}
+
+export type CoverThemeId = 'dark' | 'minimal' | 'paper' | 'sunset'
+
+export interface BrandSettings {
+  watermark: string
+  defaultCoverTheme: CoverThemeId
 }
 
 export type SyncStatus = 'idle' | 'running' | 'draft' | 'published' | 'failed'
@@ -268,9 +305,28 @@ export interface XhsFillResponse {
   message: string
 }
 
+export interface PageFillRequest {
+  platform: 'toutiao' | 'douyin_note' | 'douyin_article'
+  url: string
+  title: string
+  content: string
+  html?: string
+  tags?: string[]
+  images?: Array<{ filename: string; base64: string; contentType: string }>
+  autoSaveDraft: boolean
+}
+
+export interface PageFillResponse {
+  success: boolean
+  tabUrl: string
+  uploadedCount: number
+  draftSaved: boolean
+  message: string
+}
+
 export interface BridgeRpcRequest {
   id: string
-  method: 'ping' | 'http.fetch' | 'cookies.get' | 'tabs.open' | 'xhs.fill'
+  method: 'ping' | 'http.fetch' | 'cookies.get' | 'tabs.open' | 'xhs.fill' | 'page.fill'
   params: unknown
 }
 
@@ -335,6 +391,7 @@ export interface AiAssistResponse {
   providerName?: string
   model?: string
   promptForCopy: string
+  truncatedWarning?: string
   /** adapt_all */
   adapt?: AiAdaptResult
   /** titles */

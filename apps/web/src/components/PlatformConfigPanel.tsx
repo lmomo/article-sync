@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   AlertTriangle,
   Check,
@@ -25,6 +25,7 @@ import type {
 } from '@article-sync/shared'
 import { api, type CleanPreviewResponse } from '../lib/api'
 import { generateXhsCardsDataUrls, type CardThemeId } from '../lib/card-generator'
+import { ImageLightbox, type LightboxImageItem } from './ImageLightbox'
 
 interface Props {
   platformId: PlatformId
@@ -35,6 +36,7 @@ interface Props {
   articleTags: string[]
   preview: CleanPreviewResponse | null
   bridgeConnected: boolean
+  brandWatermark?: string
   onChange: (next: PlatformArticleConfig) => void
 }
 
@@ -47,6 +49,7 @@ export const PlatformConfigPanel: React.FC<Props> = ({
   articleTags,
   preview,
   bridgeConnected,
+  brandWatermark = '',
   onChange,
 }) => {
   const [subTab, setSubTab] = useState<'config' | 'preview'>('config')
@@ -60,6 +63,11 @@ export const PlatformConfigPanel: React.FC<Props> = ({
   const [customTagInput, setCustomTagInput] = useState('')
   const [copiedTopics, setCopiedTopics] = useState(false)
   const [generatingCards, setGeneratingCards] = useState(false)
+  const [lightbox, setLightbox] = useState<{
+    open: boolean
+    images: LightboxImageItem[]
+    index: number
+  }>({ open: false, images: [], index: 0 })
 
   useEffect(() => {
     setCategories(rule.categoryRule.fallbackOptions)
@@ -87,9 +95,16 @@ export const PlatformConfigPanel: React.FC<Props> = ({
     }
   }
 
-  const handleSearchTags = async (q: string) => {
+  const tagSearchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const tagSearchSeqRef = useRef(0)
+
+  const handleSearchTags = (q: string) => {
     setTagSearch(q)
+    if (tagSearchTimerRef.current) clearTimeout(tagSearchTimerRef.current)
+    const seq = ++tagSearchSeqRef.current
+
     if (!q.trim()) {
+      setSearchingTags(false)
       setTagResults(rule.tagRule.suggestedTags)
       return
     }
@@ -101,15 +116,22 @@ export const PlatformConfigPanel: React.FC<Props> = ({
       )
       return
     }
+
     setSearchingTags(true)
-    try {
-      const res = await api.searchPlatformTags(platformId, q)
-      setTagResults(res.tags)
-    } catch {
-      // ignore
-    } finally {
-      setSearchingTags(false)
-    }
+    tagSearchTimerRef.current = setTimeout(async () => {
+      try {
+        const res = await api.searchPlatformTags(platformId, q)
+        if (seq === tagSearchSeqRef.current) {
+          setTagResults(res.tags)
+        }
+      } catch {
+        // ignore
+      } finally {
+        if (seq === tagSearchSeqRef.current) {
+          setSearchingTags(false)
+        }
+      }
+    }, 300)
   }
 
   const toggleTag = (item: PlatformTagItem) => {
@@ -179,6 +201,8 @@ export const PlatformConfigPanel: React.FC<Props> = ({
     })
   }
 
+  const isCardNote = rule.contentFormat === 'card_note'
+  const isHashTagPlatform = isCardNote || platformId === 'douyin_article'
   const xhsCards: string[] = Array.isArray(config.extra?.cardImages)
     ? (config.extra.cardImages as string[])
     : []
@@ -187,13 +211,19 @@ export const PlatformConfigPanel: React.FC<Props> = ({
     setGeneratingCards(true)
     try {
       const theme = (overrideTheme || (config.extra?.cardTheme as CardThemeId) || 'paper') as CardThemeId
-      const effectiveTitle = (config.titleOverride || preview?.xhs.title || articleTitle || '干货分享').slice(0, 20)
+      const effectiveTitle = (
+        config.titleOverride ||
+        preview?.xhs.title ||
+        articleTitle ||
+        '干货分享'
+      ).slice(0, rule.maxTitleLength)
       const dataUrls = generateXhsCardsDataUrls(
         effectiveTitle,
         articleSummary,
         preview?.xhs.cards || [],
         config.tags.map((t) => t.name),
-        theme
+        theme,
+        brandWatermark
       )
       // Upload cards to local assets so SQLite stays tiny and fast!
       const uploadedUrls: string[] = []
@@ -223,8 +253,9 @@ export const PlatformConfigPanel: React.FC<Props> = ({
     const files = e.target.files
     if (!files || files.length === 0) return
     const next = [...xhsCards]
+    const maxImgs = rule.imageRule.maxImages || 18
     for (const file of Array.from(files)) {
-      if (next.length >= 18) break
+      if (next.length >= maxImgs) break
       const uploaded = await api.uploadFile(file)
       next.push(uploaded.url)
     }
@@ -232,7 +263,9 @@ export const PlatformConfigPanel: React.FC<Props> = ({
     e.target.value = ''
   }
 
-  const effectiveTitle = config.titleOverride || (platformId === 'xiaohongshu' ? preview?.xhs.title || articleTitle : articleTitle)
+  const effectiveTitle =
+    config.titleOverride ||
+    (isCardNote ? preview?.xhs.title || articleTitle : articleTitle)
   const titleTooLong = effectiveTitle.length > rule.maxTitleLength
 
   const xhsBodyValue =
@@ -241,11 +274,13 @@ export const PlatformConfigPanel: React.FC<Props> = ({
       : preview?.xhs.body || ''
 
   const previewHtml =
-    platformId === 'zhihu'
-      ? preview?.zhihuHtml || preview?.html || ''
-      : platformId === 'bilibili'
-        ? preview?.bilibiliHtml || preview?.html || ''
-        : preview?.html || ''
+    platformId === 'weixin'
+      ? preview?.weixinHtml || preview?.html || ''
+      : platformId === 'zhihu'
+        ? preview?.zhihuHtml || preview?.html || ''
+        : platformId === 'bilibili'
+          ? preview?.bilibiliHtml || preview?.html || ''
+          : preview?.html || ''
 
   return (
     <div className="flex flex-col gap-4">
@@ -275,7 +310,7 @@ export const PlatformConfigPanel: React.FC<Props> = ({
           </span>
         </div>
 
-        {platformId !== 'xiaohongshu' && (
+        {!isCardNote && (
           <div className="flex rounded-lg bg-slate-100 p-0.5 text-xs">
             <button
               type="button"
@@ -301,7 +336,7 @@ export const PlatformConfigPanel: React.FC<Props> = ({
         )}
       </div>
 
-      {subTab === 'preview' && platformId !== 'xiaohongshu' ? (
+      {subTab === 'preview' && !isCardNote ? (
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2 text-xs text-slate-500">
             <span>{rule.name} 渲染效果预览（{rule.contentFormat.toUpperCase()}）</span>
@@ -309,6 +344,21 @@ export const PlatformConfigPanel: React.FC<Props> = ({
           </div>
           <div
             className="article-preview max-h-[540px] overflow-y-auto pr-2"
+            onClick={(e) => {
+              const target = e.target as HTMLElement
+              if (target.tagName === 'IMG') {
+                const container = e.currentTarget
+                const allImgs = Array.from(container.querySelectorAll('img')).map((img, i) => ({
+                  url: img.getAttribute('src') || '',
+                  label: img.getAttribute('alt') || `正文图片 ${i + 1}`,
+                })).filter((i) => Boolean(i.url))
+                const clickedSrc = target.getAttribute('src') || ''
+                const idx = Math.max(0, allImgs.findIndex((i) => i.url === clickedSrc))
+                if (allImgs.length > 0) {
+                  setLightbox({ open: true, images: allImgs, index: idx })
+                }
+              }
+            }}
             dangerouslySetInnerHTML={{
               __html: previewHtml || '<p class="text-slate-400">左侧粘贴内容后可在此实时预览排版效果…</p>',
             }}
@@ -361,7 +411,9 @@ export const PlatformConfigPanel: React.FC<Props> = ({
           <div>
             <div className="mb-1 flex items-center justify-between">
               <label className="text-xs font-medium text-slate-700">
-                {platformId === 'xiaohongshu' ? '小红书笔记标题（≤20字，必填）' : `${rule.shortName}专属标题（留空则沿用主标题）`}
+                {isCardNote
+                  ? `${rule.shortName}标题（≤${rule.maxTitleLength}字，必填）`
+                  : `${rule.shortName}专属标题（留空则沿用主标题）`}
               </label>
               <span
                 className={`text-[11px] font-medium ${
@@ -377,8 +429,8 @@ export const PlatformConfigPanel: React.FC<Props> = ({
                 value={config.titleOverride || ''}
                 onChange={(e) => onChange({ ...config, titleOverride: e.target.value })}
                 placeholder={
-                  platformId === 'xiaohongshu'
-                    ? preview?.xhs.title || articleTitle.slice(0, 20)
+                  isCardNote
+                    ? preview?.xhs.title || articleTitle.slice(0, rule.maxTitleLength)
                     : articleTitle || '留空自动使用主文章标题'
                 }
                 className={`w-full rounded-lg border px-3 py-2 text-sm outline-none focus:border-blue-500 ${
@@ -531,7 +583,7 @@ export const PlatformConfigPanel: React.FC<Props> = ({
                       key={t.id}
                       className="inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 text-xs font-medium text-white"
                     >
-                      {platformId === 'xiaohongshu' ? `#${t.name}` : t.name}
+                      {isHashTagPlatform ? `#${t.name}` : t.name}
                       <button
                         type="button"
                         onClick={() => toggleTag(t)}
@@ -605,7 +657,7 @@ export const PlatformConfigPanel: React.FC<Props> = ({
                           : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100'
                       }`}
                     >
-                      {platformId === 'xiaohongshu' ? `#${tag.name}` : tag.name}
+                      {isHashTagPlatform ? `#${tag.name}` : tag.name}
                     </button>
                   )
                 })}
@@ -637,7 +689,7 @@ export const PlatformConfigPanel: React.FC<Props> = ({
                       onChange={(e) => {
                         const val = e.target.value
                         updateExtra(field.key, val)
-                        if (platformId === 'xiaohongshu' && field.key === 'cardTheme' && xhsCards.length > 0) {
+                        if (isCardNote && field.key === 'cardTheme' && xhsCards.length > 0) {
                           handleGenerateXhsCards(val as CardThemeId)
                         }
                       }}
@@ -650,22 +702,31 @@ export const PlatformConfigPanel: React.FC<Props> = ({
                       ))}
                     </select>
                   )}
+                  {field.type === 'text' && (
+                    <input
+                      type="text"
+                      value={String(config.extra?.[field.key] ?? field.defaultValue ?? '')}
+                      onChange={(e) => updateExtra(field.key, e.target.value)}
+                      placeholder={field.label}
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
+                    />
+                  )}
                   <p className="mt-1 text-[11px] text-slate-500">{field.helpText}</p>
                 </div>
               ))}
             </div>
           )}
 
-          {/* Xiaohongshu Special Studio: Plain text + 3:4 Knowledge Card Generator */}
-          {platformId === 'xiaohongshu' && (
+          {/* Card Note Studio (Xiaohongshu & Douyin Note): Plain text + 3:4 Knowledge Card Generator */}
+          {isCardNote && (
             <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/30 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h4 className="text-xs font-semibold text-rose-900">
-                    小红书 3:4 知识卡片图（必选 1~18 张）
+                    {rule.shortName} 3:4 知识卡片图（必选 1~{rule.imageRule.maxImages || 18} 张 · 点击可放大预览）
                   </h4>
                   <p className="text-[11px] text-rose-700/80">
-                    自动把大模型长文拆成高颜值竖版图文卡片，彻底解决小红书“不能纯文字发”的问题
+                    自动把大模型长文拆成高颜值竖版图文卡片，彻底解决图文平台“不能纯文字发”的问题
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -708,21 +769,40 @@ export const PlatformConfigPanel: React.FC<Props> = ({
                   {xhsCards.map((url, idx) => (
                     <div
                       key={`${url}-${idx}`}
-                      className="group relative h-36 w-28 shrink-0 overflow-hidden rounded-lg border border-rose-200 bg-white shadow-sm"
+                      onClick={() =>
+                        setLightbox({
+                          open: true,
+                          images: xhsCards.map((u, i) => ({
+                            url: u,
+                            label: i === 0 ? '小红书卡片 · 封面' : `小红书卡片 · 第 ${i + 1} 张`,
+                          })),
+                          index: idx,
+                        })
+                      }
+                      className="group relative h-36 w-28 shrink-0 cursor-zoom-in overflow-hidden rounded-lg border border-rose-200 bg-white shadow-sm transition hover:border-rose-400"
+                      title="点击放大查看卡片大图"
                     >
-                      <img src={url} alt={`卡片 ${idx + 1}`} className="h-full w-full object-cover" />
+                      <img
+                        src={url}
+                        alt={`卡片 ${idx + 1}`}
+                        className="h-full w-full object-cover transition group-hover:scale-[1.03]"
+                      />
                       <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">
                         {idx === 0 ? '封面' : `图 ${idx + 1}`}
                       </span>
+                      <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent py-1 text-center text-[10px] font-medium text-white opacity-0 transition group-hover:opacity-100">
+                        点击放大
+                      </span>
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={(e) => {
+                          e.stopPropagation()
                           updateExtra(
                             'cardImages',
                             xhsCards.filter((_, i) => i !== idx)
                           )
-                        }
-                        className="absolute right-1 top-1 hidden rounded bg-black/70 p-1 text-white group-hover:block"
+                        }}
+                        className="absolute right-1 top-1 hidden rounded bg-black/70 p-1 text-white hover:bg-rose-600 group-hover:block"
                         title="移除此图"
                       >
                         <Trash2 className="h-3 w-3" />
@@ -784,6 +864,13 @@ export const PlatformConfigPanel: React.FC<Props> = ({
           )}
         </div>
       )}
+
+      <ImageLightbox
+        open={lightbox.open}
+        images={lightbox.images}
+        initialIndex={lightbox.index}
+        onClose={() => setLightbox((prev) => ({ ...prev, open: false }))}
+      />
     </div>
   )
 }

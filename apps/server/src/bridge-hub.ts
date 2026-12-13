@@ -5,6 +5,8 @@ import type {
   BridgeFetchRequest,
   BridgeFetchResponse,
   BridgeRpcResponse,
+  PageFillRequest,
+  PageFillResponse,
   UiWsEvent,
   XhsFillRequest,
   XhsFillResponse,
@@ -168,6 +170,10 @@ export class BridgeHub implements BridgeRuntime {
 
   fillXiaohongshu(req: XhsFillRequest): Promise<XhsFillResponse> {
     return this.callRpc<XhsFillResponse>('xhs.fill', req, 65000)
+  }
+
+  fillPage(req: PageFillRequest): Promise<PageFillResponse> {
+    return this.callRpc<PageFillResponse>('page.fill', req, 65000)
   }
 }
 

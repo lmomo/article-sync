@@ -51,7 +51,7 @@ export const MatrixView: React.FC<Props> = ({ onEditArticle }) => {
         <div>
           <h2 className="text-xl font-bold text-slate-900">多平台分发矩阵</h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            一屏查看所有文章在 5 个平台的同步状态，点击状态可直达草稿/发布页或回到工作台补发
+            一屏查看所有文章在 {PLATFORM_ORDER.length} 个平台的同步状态，支持横向滚动，点击状态直达草稿/发布页
           </p>
         </div>
         <button
@@ -68,11 +68,13 @@ export const MatrixView: React.FC<Props> = ({ onEditArticle }) => {
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50/80 text-xs text-slate-500">
+            <thead className="border-b border-slate-200 bg-slate-50/95 text-xs text-slate-500">
               <tr>
-                <th className="px-4 py-3 font-semibold">文章标题</th>
+                <th className="sticky left-0 z-10 min-w-[220px] bg-slate-50 px-4 py-3 font-semibold shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                  文章标题
+                </th>
                 {PLATFORM_ORDER.map((pid) => (
-                  <th key={pid} className="px-3 py-3 text-center font-semibold">
+                  <th key={pid} className="whitespace-nowrap px-3 py-3 text-center font-semibold">
                     <span className="inline-flex items-center gap-1.5">
                       <span
                         className="h-2 w-2 rounded-full"
@@ -82,13 +84,13 @@ export const MatrixView: React.FC<Props> = ({ onEditArticle }) => {
                     </span>
                   </th>
                 ))}
-                <th className="px-4 py-3 text-right font-semibold">操作</th>
+                <th className="whitespace-nowrap px-4 py-3 text-right font-semibold">操作</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {articles.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-400">
+                  <td colSpan={PLATFORM_ORDER.length + 2} className="px-4 py-12 text-center text-sm text-slate-400">
                     还没有文章记录，去「创作与分发」粘贴一篇大模型文章试试吧
                   </td>
                 </tr>
@@ -97,7 +99,7 @@ export const MatrixView: React.FC<Props> = ({ onEditArticle }) => {
                   const row = matrix[art.id] || {}
                   return (
                     <tr key={art.id} className="hover:bg-slate-50/70">
-                      <td className="max-w-xs px-4 py-3.5">
+                      <td className="sticky left-0 z-10 max-w-xs bg-white px-4 py-3.5 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
                         <button
                           type="button"
                           onClick={() => onEditArticle(art.id)}

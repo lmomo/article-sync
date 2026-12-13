@@ -4,6 +4,7 @@ import path from 'node:path'
 import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import JSZip from 'jszip'
 import { WebSocketServer } from 'ws'
 import {
   getProviderPreset,
@@ -11,31 +12,45 @@ import {
   PLATFORM_RULES,
   type AiAssistAction,
   type Article,
+  type BrandSettings,
   type CleanOptions,
   type PlatformId,
+  type PlatformPreset,
 } from '@article-sync/shared'
 import {
   cleanLlmMarkdown,
+  extractArticleFromHtml,
   getAdapter,
   markdownToHtml,
   prepareXhsContent,
   transformHtmlForBilibili,
+  transformHtmlForWeixin,
   transformHtmlForZhihu,
 } from '@article-sync/core'
 import { fetchProviderModels, runAiAdapt, runAiAssist, testAiConnection } from './ai.js'
-import { getLocalAssetPath, saveLocalAsset } from './assets.js'
+import {
+  cleanupOrphanAssets,
+  getAssetsStats,
+  getLocalAssetPath,
+  localAssetStore,
+  saveLocalAsset,
+} from './assets.js'
 import { bridgeHub } from './bridge-hub.js'
 import {
   deleteArticle,
   getAiSettings,
   getAppSetting,
   getArticle,
+  getBrandSettings,
   getLatestSyncMatrix,
+  getPlatformPresets,
   listArticles,
   listPlatformSettings,
   listSyncRecords,
   REPO_ROOT,
   saveAiSettings,
+  saveBrandSettings,
+  saveCustomPlatformPresets,
   setAppSetting,
   updatePlatformSettings,
   upsertArticle,
@@ -62,10 +77,12 @@ app.get('/api/health', (c) => {
 
 app.get('/api/settings', (c) => {
   const ai = getAiSettings()
+  const brand = getBrandSettings()
   return c.json({
     bridgeToken: getAppSetting('bridge_token', 'article-sync-local'),
     bridgeWsUrl: `ws://127.0.0.1:${PORT}/ws/bridge`,
     extensionDistPath: path.join(REPO_ROOT, 'apps/bridge-extension/dist'),
+    brand,
     ai: {
       provider: ai.provider,
       baseUrl: ai.baseUrl,
@@ -79,15 +96,31 @@ app.get('/api/settings', (c) => {
 app.put('/api/settings', async (c) => {
   const body = (await c.req.json()) as {
     bridgeToken?: string
+    brand?: Partial<BrandSettings>
     ai?: { provider?: string; baseUrl?: string; apiKey?: string; model?: string }
   }
   if (typeof body.bridgeToken === 'string' && body.bridgeToken.trim()) {
     setAppSetting('bridge_token', body.bridgeToken.trim())
   }
+  if (body.brand) {
+    saveBrandSettings(body.brand)
+  }
   if (body.ai) {
     saveAiSettings(body.ai)
   }
   return c.json({ ok: true })
+})
+
+// ================= Platform Distribution Presets =================
+
+app.get('/api/presets', (c) => {
+  return c.json({ presets: getPlatformPresets() })
+})
+
+app.put('/api/presets', async (c) => {
+  const body = (await c.req.json()) as { presets: PlatformPreset[] }
+  const presets = saveCustomPlatformPresets(body.presets || [])
+  return c.json({ presets })
 })
 
 // ================= Markdown Clean & Preview =================
@@ -105,6 +138,7 @@ app.post('/api/articles/clean', async (c) => {
   return c.json({
     ...cleaned,
     html,
+    weixinHtml: transformHtmlForWeixin(html),
     zhihuHtml: transformHtmlForZhihu(html),
     bilibiliHtml: transformHtmlForBilibili(html),
     xhs,
@@ -172,7 +206,127 @@ app.delete('/api/articles/:id', (c) => {
   return c.json({ ok })
 })
 
+// ================= Web URL Clipper & Markdown ZIP Export =================
+
+app.post('/api/articles/import-url', async (c) => {
+  try {
+    const { url, localizeImages = true } = (await c.req.json()) as {
+      url?: string
+      localizeImages?: boolean
+    }
+    if (!url || !/^https?:\/\//i.test(url.trim())) {
+      return c.json({ error: '请输入有效的 http:// 或 https:// 文章链接' }, 400)
+    }
+    const targetUrl = url.trim()
+    let html = ''
+    if (bridgeHub.isConnected()) {
+      try {
+        const res = await bridgeHub.fetch({ url: targetUrl, method: 'GET', timeoutMs: 25000 })
+        if (res.ok && res.bodyText) html = res.bodyText
+      } catch {
+        // Fallback to direct fetch
+      }
+    }
+    if (!html) {
+      const resp = await fetch(targetUrl, {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        },
+        signal: AbortSignal.timeout(20000),
+      })
+      if (!resp.ok) {
+        return c.json({ error: `抓取网页失败 (${resp.status})，可尝试先在 Chrome 打开该页面并保持桥接在线` }, 400)
+      }
+      html = await resp.text()
+    }
+
+    const extracted = extractArticleFromHtml(html, targetUrl)
+    let markdown = extracted.markdown
+    let localizedCount = 0
+
+    if (localizeImages && extracted.imageUrls.length > 0) {
+      for (const imgUrl of extracted.imageUrls.slice(0, 30)) {
+        try {
+          const loaded = await localAssetStore.loadImage(imgUrl)
+          const saved = saveLocalAsset(loaded.buffer, loaded.contentType)
+          markdown = markdown.split(imgUrl).join(saved.url)
+          localizedCount++
+        } catch {
+          // Keep original URL if download failed
+        }
+      }
+    }
+
+    const cleaned = cleanLlmMarkdown(markdown, {
+      extractTitleFromH1: false,
+      stripLlmFiller: false,
+      normalizeCodeLang: true,
+    })
+
+    return c.json({
+      title: extracted.title || cleaned.title,
+      rawMarkdown: markdown,
+      cleanedMarkdown: cleaned.cleanedMarkdown,
+      summary: cleaned.summary,
+      coverImage: cleaned.coverCandidate,
+      suggestedTags: cleaned.suggestedTags,
+      localizedCount,
+    })
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : String(err) }, 500)
+  }
+})
+
+app.get('/api/articles/:id/export-zip', async (c) => {
+  const article = getArticle(c.req.param('id'))
+  if (!article) return c.json({ error: '文章不存在' }, 404)
+
+  const zip = new JSZip()
+  const safeTitle = (article.title || 'article').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60)
+  let md = `# ${article.title || '未命名文章'}\n\n${article.cleanedMarkdown || article.rawMarkdown}`
+
+  const imgFolder = zip.folder('images')!
+  const localRefs = Array.from(
+    new Set(Array.from(md.matchAll(/\/api\/assets\/([a-zA-Z0-9._-]+)/g)).map((m) => m[1]))
+  )
+
+  for (const filename of localRefs) {
+    const full = getLocalAssetPath(filename)
+    if (full) {
+      imgFolder.file(filename, fs.readFileSync(full))
+      md = md.split(`/api/assets/${filename}`).join(`./images/${filename}`)
+    }
+  }
+
+  if (article.coverImage) {
+    const m = article.coverImage.match(/\/api\/assets\/([a-zA-Z0-9._-]+)$/)
+    if (m?.[1]) {
+      const full = getLocalAssetPath(m[1])
+      if (full) imgFolder.file(`cover-${m[1]}`, fs.readFileSync(full))
+    }
+  }
+
+  zip.file(`${safeTitle}.md`, md)
+  const buffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+
+  return new Response(new Uint8Array(buffer), {
+    headers: {
+      'Content-Type': 'application/zip',
+      'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(`${safeTitle}.zip`)}`,
+    },
+  })
+})
+
 // ================= Local Assets =================
+
+app.get('/api/assets/stats', (c) => {
+  return c.json(getAssetsStats())
+})
+
+app.post('/api/assets/cleanup', (c) => {
+  return c.json(cleanupOrphanAssets())
+})
 
 app.post('/api/assets/upload', async (c) => {
   const contentType = c.req.header('content-type') || ''

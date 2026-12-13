@@ -4,8 +4,10 @@ import type {
   AiAssistResponse,
   Article,
   AuthStatus,
+  BrandSettings,
   CleanOptions,
   PlatformId,
+  PlatformPreset,
   PlatformRule,
   PlatformSettings,
   SelectOption,
@@ -50,6 +52,7 @@ export interface CleanPreviewResponse {
   wordCount: number
   imageCount: number
   html: string
+  weixinHtml: string
   zhihuHtml: string
   bilibiliHtml: string
   xhs: {
@@ -63,6 +66,7 @@ export interface SettingsResponse {
   bridgeToken: string
   bridgeWsUrl: string
   extensionDistPath: string
+  brand: BrandSettings
   ai: {
     provider: string
     baseUrl: string
@@ -72,6 +76,13 @@ export interface SettingsResponse {
   }
 }
 
+export interface AssetsStatsResponse {
+  totalFiles: number
+  totalBytes: number
+  orphanFiles: number
+  orphanBytes: number
+}
+
 export const api = {
   health: () => req<HealthResponse>('/api/health'),
 
@@ -79,8 +90,38 @@ export const api = {
 
   saveSettings: (payload: {
     bridgeToken?: string
+    brand?: Partial<BrandSettings>
     ai?: { provider?: string; baseUrl?: string; apiKey?: string; model?: string }
   }) => req<{ ok: boolean }>('/api/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+
+  getPresets: () => req<{ presets: PlatformPreset[] }>('/api/presets'),
+
+  savePresets: (presets: PlatformPreset[]) =>
+    req<{ presets: PlatformPreset[] }>('/api/presets', {
+      method: 'PUT',
+      body: JSON.stringify({ presets }),
+    }),
+
+  importUrl: (url: string, localizeImages = true) =>
+    req<{
+      title: string
+      rawMarkdown: string
+      cleanedMarkdown: string
+      summary: string
+      coverImage: string
+      suggestedTags: string[]
+      localizedCount: number
+    }>('/api/articles/import-url', {
+      method: 'POST',
+      body: JSON.stringify({ url, localizeImages }),
+    }),
+
+  getAssetsStats: () => req<AssetsStatsResponse>('/api/assets/stats'),
+
+  cleanupOrphanAssets: () =>
+    req<{ deletedFiles: number; freedBytes: number }>('/api/assets/cleanup', {
+      method: 'POST',
+    }),
 
   cleanMarkdown: (rawMarkdown: string, cleanOptions?: CleanOptions, titleOverride?: string) =>
     req<CleanPreviewResponse>('/api/articles/clean', {

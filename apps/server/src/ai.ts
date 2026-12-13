@@ -38,7 +38,8 @@ async function callChatCompletion(
   cfg: AiSettings,
   systemPrompt: string,
   userPrompt: string,
-  temperature = 0.5
+  temperature = 0.5,
+  timeoutMs = 120000
 ): Promise<string> {
   const baseUrl = (cfg.baseUrl || '').replace(/\/$/, '')
   if (!baseUrl) {
@@ -65,11 +66,21 @@ async function callChatCompletion(
     headers.Authorization = `Bearer ${cfg.apiKey}`
   }
 
-  const resp = await fetch(endpoint, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-  })
+  let resp: Response
+  try {
+    resp = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+  } catch (err) {
+    const e = err as Error
+    if (e.name === 'TimeoutError' || e.name === 'AbortError') {
+      throw new Error(`模型响应超时（超过 ${Math.round(timeoutMs / 1000)} 秒），请检查网关/网络或换用更快模型`)
+    }
+    throw new Error(`无法连接到模型接口（${endpoint}）：${e.message}`)
+  }
 
   if (!resp.ok) {
     const errText = await resp.text()
@@ -117,7 +128,8 @@ export async function testAiConnection(override?: Partial<AiSettings>): Promise<
       cfg,
       '你是一个连通性测试助手，请只回复 OK 两个字母。',
       'ping',
-      0
+      0,
+      15000
     )
     return {
       ok: true,
@@ -139,8 +151,16 @@ export function buildPromptForAction(
   action: AiAssistAction,
   title: string,
   markdown: string
-): { system: string; user: string } {
-  const snippet = (markdown || '').slice(0, 6000)
+): { system: string; user: string; truncatedWarning?: string } {
+  const isFullTextAction =
+    action === 'de_ai_polish' || action === 'format_enhance' || action === 'risk_check'
+  const maxLen = isFullTextAction ? 24000 : 8000
+  const rawLen = (markdown || '').length
+  const snippet = (markdown || '').slice(0, maxLen)
+  const truncatedWarning =
+    rawLen > maxLen
+      ? `原文共 ${rawLen} 字，超过单次模型处理上限（${maxLen} 字），仅处理了前 ${maxLen} 字；采纳替换前请注意核对后半部分或分段润色。`
+      : undefined
   const juejinCats = PLATFORM_RULES.juejin.categoryRule.fallbackOptions
     .map((c) => `${c.id}(${c.name})`)
     .join('、')
@@ -318,7 +338,7 @@ export async function runAiAssist(
 ): Promise<AiAssistResponse> {
   const cfg = getAiSettings()
   const preset = getProviderPreset(cfg.provider)
-  const { system, user } = buildPromptForAction(action, title, markdown)
+  const { system, user, truncatedWarning } = buildPromptForAction(action, title, markdown)
   const promptForCopy = user
 
   // Local gateways like Magpie / Ollama don't strictly need an API key
@@ -328,6 +348,7 @@ export async function runAiAssist(
       action,
       usedAi: false,
       promptForCopy,
+      truncatedWarning,
     }
   }
 
@@ -340,6 +361,7 @@ export async function runAiAssist(
     providerName: preset?.name || cfg.provider,
     model: cfg.model,
     promptForCopy,
+    truncatedWarning,
   }
 
   switch (action) {
@@ -441,6 +463,7 @@ export async function fetchProviderModels(override?: Partial<AiSettings>): Promi
     const resp = await fetch(`${baseUrl}/models`, {
       method: 'GET',
       headers,
+      signal: AbortSignal.timeout(15000),
     })
     if (!resp.ok) {
       const txt = await resp.text()

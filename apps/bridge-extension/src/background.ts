@@ -36,6 +36,17 @@ interface XhsFillParams {
   autoSaveDraft: boolean
 }
 
+interface PageFillParams {
+  platform: 'toutiao' | 'douyin_note' | 'douyin_article'
+  url: string
+  title: string
+  content: string
+  html?: string
+  tags?: string[]
+  images?: Array<{ filename: string; base64: string; contentType: string }>
+  autoSaveDraft: boolean
+}
+
 let ws: WebSocket | null = null
 let isConnected = false
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
@@ -46,7 +57,7 @@ async function getConfig(): Promise<BridgeConfig> {
   return {
     serverUrl: (stored.serverUrl as string) || DEFAULT_SERVER_URL,
     token: (stored.token as string) || DEFAULT_TOKEN,
-    webUrl: (stored.webUrl as string) || 'http://127.0.0.1:5173',
+    webUrl: (stored.webUrl as string) || 'http://127.0.0.1:3456',
   }
 }
 
@@ -468,6 +479,215 @@ async function handleXhsFill(params: XhsFillParams) {
   return first
 }
 
+async function handlePageFill(params: PageFillParams) {
+  const tab = await chrome.tabs.create({ url: params.url, active: true })
+  if (!tab.id) {
+    throw new Error('无法创建目标平台标签页')
+  }
+
+  const loadedTab = await waitForTabComplete(tab.id, 22000)
+  await new Promise((r) => setTimeout(r, 2400))
+
+  const currentTab = await chrome.tabs.get(tab.id)
+  if (
+    currentTab.url &&
+    (currentTab.url.includes('/login') || currentTab.url.includes('/auth/page/login'))
+  ) {
+    return {
+      success: false,
+      tabUrl: currentTab.url,
+      uploadedCount: 0,
+      draftSaved: false,
+      message: '目标平台尚未登录，已在 Chrome 为你打开登录页，请登录后重新点击同步',
+    }
+  }
+
+  const execResults = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    args: [params],
+    func: async (payload: PageFillParams) => {
+      const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+      const waitForSelector = async <T extends Element>(
+        selectors: string[],
+        timeoutMs = 12000
+      ): Promise<T | null> => {
+        const deadline = Date.now() + timeoutMs
+        while (Date.now() < deadline) {
+          for (const sel of selectors) {
+            const el = document.querySelector<T>(sel)
+            if (el) return el
+          }
+          await sleep(300)
+        }
+        return null
+      }
+
+      const clickTabByText = async (keywords: string[]) => {
+        const nodes = Array.from(document.querySelectorAll('span, div, button, a'))
+        const match = nodes.find((el) => {
+          const txt = (el.textContent || '').trim()
+          return el.children.length === 0 && keywords.some((kw) => txt === kw)
+        }) as HTMLElement | undefined
+        if (match) {
+          match.click()
+          await sleep(1000)
+          return true
+        }
+        return false
+      }
+
+      const setInputValue = (el: HTMLInputElement | HTMLTextAreaElement, val: string) => {
+        const proto =
+          el.tagName === 'TEXTAREA'
+            ? window.HTMLTextAreaElement.prototype
+            : window.HTMLInputElement.prototype
+        const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set
+        if (setter) setter.call(el, val)
+        else el.value = val
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+        el.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+
+      // 1. Platform-specific tab switch
+      if (payload.platform === 'douyin_note') {
+        await clickTabByText(['发布图文', '上传图文'])
+      } else if (payload.platform === 'douyin_article') {
+        const switched = await clickTabByText(['发布文章', '写文章', '发布长文', '长图文'])
+        if (!switched) {
+          await clickTabByText(['发布图文'])
+        }
+      }
+
+      // 2. Upload images if provided
+      let uploadedCount = 0
+      if (payload.images && payload.images.length > 0) {
+        const fileInput = await waitForSelector<HTMLInputElement>(
+          [
+            'input[type="file"][accept*="image"]',
+            'input[type="file"]',
+          ],
+          payload.platform === 'douyin_note' ? 12000 : 4000
+        )
+        if (fileInput) {
+          const dt = new DataTransfer()
+          for (const img of payload.images) {
+            const clean = img.base64.replace(/^data:[^;]+;base64,/, '')
+            const bin = atob(clean)
+            const bytes = new Uint8Array(bin.length)
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+            dt.items.add(
+              new File([bytes], img.filename || 'image.png', {
+                type: img.contentType || 'image/png',
+              })
+            )
+          }
+          fileInput.files = dt.files
+          fileInput.dispatchEvent(new Event('change', { bubbles: true }))
+          fileInput.dispatchEvent(new Event('input', { bubbles: true }))
+          uploadedCount = dt.files.length
+          await sleep(2400)
+        }
+      }
+
+      // 3. Fill Title
+      const titleInput = await waitForSelector<HTMLInputElement | HTMLTextAreaElement>(
+        [
+          'textarea[placeholder*="请输入文章标题"]',
+          'input[placeholder*="请输入文章标题"]',
+          'input[placeholder*="填写标题"]',
+          'input[placeholder*="添加作品标题"]',
+          'input[placeholder*="标题"]',
+          'textarea[placeholder*="标题"]',
+        ],
+        10000
+      )
+      if (titleInput) {
+        titleInput.focus()
+        setInputValue(titleInput, payload.title)
+      }
+
+      // 4. Fill Body (ProseMirror / contenteditable / textarea)
+      const editor = await waitForSelector<HTMLElement>(
+        [
+          '.ProseMirror[contenteditable="true"]',
+          '.ql-editor[contenteditable="true"]',
+          '.zone-container[contenteditable="true"]',
+          '[contenteditable="true"][data-placeholder*="正文"]',
+          '[contenteditable="true"][data-placeholder*="作品简介"]',
+          '[contenteditable="true"]',
+          'textarea[placeholder*="作品简介"]',
+          'textarea[placeholder*="正文"]',
+        ],
+        8000
+      )
+
+      if (editor) {
+        editor.focus()
+        if (editor.tagName === 'TEXTAREA') {
+          setInputValue(editor as HTMLTextAreaElement, payload.content)
+        } else if (payload.html && payload.platform !== 'douyin_note') {
+          editor.innerHTML = payload.html
+          editor.dispatchEvent(new Event('input', { bubbles: true }))
+        } else {
+          const escaped = payload.content
+            .split('\n')
+            .map((l) =>
+              l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            )
+            .map((l) => (l ? `<p>${l}</p>` : '<p><br></p>'))
+            .join('')
+          editor.innerHTML = escaped
+          editor.dispatchEvent(new Event('input', { bubbles: true }))
+        }
+      }
+
+      // 5. Optionally click draft button
+      let draftSaved = false
+      if (payload.autoSaveDraft) {
+        await sleep(1500)
+        const btns = Array.from(document.querySelectorAll('button, span'))
+        const draftBtn = btns.find((el) => {
+          const txt = (el.textContent || '').trim()
+          return txt === '存草稿' || txt === '保存草稿' || txt.includes('暂存离开')
+        }) as HTMLElement | undefined
+        if (draftBtn) {
+          draftBtn.click()
+          draftSaved = true
+        }
+      }
+
+      const parts: string[] = []
+      if (uploadedCount > 0) parts.push(`已传 ${uploadedCount} 张图`)
+      if (titleInput) parts.push('已填标题')
+      if (editor) parts.push('已填正文')
+      if (draftSaved) parts.push('已触发存草稿')
+
+      return {
+        success: uploadedCount > 0 || Boolean(titleInput) || Boolean(editor),
+        tabUrl: window.location.href,
+        uploadedCount,
+        draftSaved,
+        message:
+          parts.length > 0
+            ? `安全页面填充完成（${parts.join('，')}），请在打开的标签页最终确认后发布或存草稿`
+            : '已为你打开创作者发文页，但页面仍在加载或入口结构有更新，请在标签页核对',
+      }
+    },
+  })
+
+  const first = execResults?.[0]?.result
+  if (!first) {
+    return {
+      success: false,
+      tabUrl: loadedTab.url || params.url,
+      uploadedCount: 0,
+      draftSaved: false,
+      message: '未能向目标页面注入安全填充脚本',
+    }
+  }
+  return first
+}
+
 async function handleRpc(socket: WebSocket, id: string, method: string, params: unknown) {
   try {
     let result: unknown
@@ -497,6 +717,9 @@ async function handleRpc(socket: WebSocket, id: string, method: string, params: 
       }
       case 'xhs.fill':
         result = await handleXhsFill(params as XhsFillParams)
+        break
+      case 'page.fill':
+        result = await handlePageFill(params as PageFillParams)
         break
       default:
         throw new Error(`Unknown RPC method: ${method}`)

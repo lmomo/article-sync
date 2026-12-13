@@ -259,6 +259,35 @@ export function transformHtmlForBilibili(html: string): string {
   return result
 }
 
+export function transformHtmlForWeixin(html: string): string {
+  let result = html
+  // Strip non-WeChat external hyperlinks (WeChat strips/rejects external links)
+  result = result.replace(/<a\b[^>]*href=(["'])([^"']+)\1[^>]*>([\s\S]*?)<\/a>/gi, (_m, _q, href: string, text: string) => {
+    if (href.includes('mp.weixin.qq.com') || href.includes('weixin.qq.com')) {
+      return `<a href="${href}" style="color:#576b95;text-decoration:none;">${text}</a>`
+    }
+    return text
+  })
+  // Apply crisp inline typography styles so WeChat editor preserves formatting
+  result = result
+    .replace(/<h1([^>]*)>/gi, '<h1$1 style="font-size:20px;font-weight:bold;color:#111827;margin:24px 0 12px;line-height:1.4;">')
+    .replace(/<h2([^>]*)>/gi, '<h2$1 style="font-size:18px;font-weight:bold;color:#111827;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid #e5e7eb;line-height:1.45;">')
+    .replace(/<h3([^>]*)>/gi, '<h3$1 style="font-size:16px;font-weight:bold;color:#1f2937;margin:18px 0 8px;line-height:1.5;">')
+    .replace(/<p([^>]*)>/gi, '<p$1 style="font-size:15px;color:#333333;line-height:1.8;margin:0 0 14px;">')
+    .replace(/<blockquote([^>]*)>/gi, '<blockquote$1 style="border-left:4px solid #3b82f6;background:#f8fafc;padding:10px 14px;margin:14px 0;color:#4b5563;font-size:14px;line-height:1.7;">')
+    .replace(/<ul([^>]*)>/gi, '<ul$1 style="margin:10px 0 14px;padding-left:24px;color:#333333;font-size:15px;line-height:1.8;">')
+    .replace(/<ol([^>]*)>/gi, '<ol$1 style="margin:10px 0 14px;padding-left:24px;color:#333333;font-size:15px;line-height:1.8;">')
+    .replace(/<li([^>]*)>/gi, '<li$1 style="margin-bottom:6px;">')
+    .replace(/<pre([^>]*)>/gi, '<pre$1 style="background:#f6f8fa;color:#24292e;padding:12px 14px;border-radius:6px;font-size:13px;line-height:1.6;overflow-x:auto;margin:14px 0;white-space:pre-wrap;word-break:break-word;">')
+    .replace(/<table([^>]*)>/gi, '<table$1 style="width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;">')
+    .replace(/<th([^>]*)>/gi, '<th$1 style="border:1px solid #d1d5db;background:#f3f4f6;padding:8px 10px;text-align:left;font-weight:bold;">')
+    .replace(/<td([^>]*)>/gi, '<td$1 style="border:1px solid #d1d5db;padding:8px 10px;text-align:left;">')
+    .replace(/<hr\s*\/?>/gi, '<hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0;" />')
+    .replace(/>\s+</g, '><')
+
+  return `<section style="padding:0 6px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;">${result}</section>`
+}
+
 export interface XhsPreparedContent {
   title: string
   body: string

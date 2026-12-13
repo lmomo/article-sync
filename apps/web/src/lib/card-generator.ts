@@ -1,3 +1,5 @@
+import type { CoverThemeId } from '@article-sync/shared'
+
 export type CardThemeId = 'paper' | 'minimal' | 'tech' | 'sunset'
 
 interface ThemePalette {
@@ -59,11 +61,66 @@ const THEMES: Record<CardThemeId, ThemePalette> = {
   },
 }
 
-function wrapText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number
-): string[] {
+interface CoverPalette {
+  bg: [string, string, string]
+  glow: string
+  badgeBg: string
+  badgeText: string
+  titleColor: string
+  accent: string
+  tagBg: string
+  tagText: string
+  watermarkColor: string
+}
+
+const COVER_PALETTES: Record<CoverThemeId, CoverPalette> = {
+  dark: {
+    bg: ['#0F172A', '#1E293B', '#1E3A8A'],
+    glow: 'rgba(56, 189, 248, 0.26)',
+    badgeBg: 'rgba(255,255,255,0.12)',
+    badgeText: '#7DD3FC',
+    titleColor: '#FFFFFF',
+    accent: '#38BDF8',
+    tagBg: 'rgba(255,255,255,0.10)',
+    tagText: '#E2E8F0',
+    watermarkColor: 'rgba(226,232,240,0.65)',
+  },
+  minimal: {
+    bg: ['#FFFFFF', '#F8FAFC', '#EFF6FF'],
+    glow: 'rgba(37, 99, 235, 0.14)',
+    badgeBg: '#DBEAFE',
+    badgeText: '#1D4ED8',
+    titleColor: '#0F172A',
+    accent: '#2563EB',
+    tagBg: '#E2E8F0',
+    tagText: '#334155',
+    watermarkColor: '#64748B',
+  },
+  paper: {
+    bg: ['#FDFBF7', '#F8F2E7', '#EFE4D1'],
+    glow: 'rgba(217, 119, 6, 0.15)',
+    badgeBg: '#FEF3C7',
+    badgeText: '#92400E',
+    titleColor: '#1F1A14',
+    accent: '#D97706',
+    tagBg: 'rgba(180, 83, 9, 0.10)',
+    tagText: '#78350F',
+    watermarkColor: '#8C7E6A',
+  },
+  sunset: {
+    bg: ['#4C0519', '#881337', '#C2410C'],
+    glow: 'rgba(251, 146, 60, 0.30)',
+    badgeBg: 'rgba(255,255,255,0.15)',
+    badgeText: '#FDE68A',
+    titleColor: '#FFFFFF',
+    accent: '#FDBA74',
+    tagBg: 'rgba(255,255,255,0.14)',
+    tagText: '#FFF7ED',
+    watermarkColor: 'rgba(255,247,237,0.75)',
+  },
+}
+
+function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const lines: string[] = []
   let line = ''
   for (const ch of text) {
@@ -102,9 +159,15 @@ function roundRect(
 }
 
 /**
- * 生成 16:9 高颜值极简文章封面图（适合掘金/B站/知乎/CSDN）
+ * 生成 16:9 高颜值极简文章封面图（支持 4 套视觉风格 + 可选个人品牌水印）
  */
-export function generateArticleCoverDataUrl(title: string, tags: string[] = []): string {
+export function generateArticleCoverDataUrl(
+  title: string,
+  tags: string[] = [],
+  theme: CoverThemeId = 'dark',
+  watermark = ''
+): string {
+  const palette = COVER_PALETTES[theme] || COVER_PALETTES.dark
   const width = 1200
   const height = 675
   const canvas = document.createElement('canvas')
@@ -113,29 +176,35 @@ export function generateArticleCoverDataUrl(title: string, tags: string[] = []):
   const ctx = canvas.getContext('2d')!
 
   const grad = ctx.createLinearGradient(0, 0, width, height)
-  grad.addColorStop(0, '#0F172A')
-  grad.addColorStop(0.6, '#1E293B')
-  grad.addColorStop(1, '#1E3A8A')
+  grad.addColorStop(0, palette.bg[0])
+  grad.addColorStop(0.6, palette.bg[1])
+  grad.addColorStop(1, palette.bg[2])
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, width, height)
 
-  // Subtle geometric accent glow
-  const glow = ctx.createRadialGradient(width * 0.85, height * 0.2, 10, width * 0.85, height * 0.2, 420)
-  glow.addColorStop(0, 'rgba(56, 189, 248, 0.26)')
-  glow.addColorStop(1, 'rgba(56, 189, 248, 0)')
+  const glow = ctx.createRadialGradient(
+    width * 0.85,
+    height * 0.2,
+    10,
+    width * 0.85,
+    height * 0.2,
+    440
+  )
+  glow.addColorStop(0, palette.glow)
+  glow.addColorStop(1, 'rgba(0,0,0,0)')
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, width, height)
 
   // Top bar badge
-  ctx.fillStyle = 'rgba(255,255,255,0.12)'
+  ctx.fillStyle = palette.badgeBg
   roundRect(ctx, 84, 78, 176, 40, 20)
   ctx.fill()
-  ctx.fillStyle = '#7DD3FC'
+  ctx.fillStyle = palette.badgeText
   ctx.font = '600 20px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
   ctx.fillText('✦ 深度干货笔记', 104, 105)
 
   // Main title
-  ctx.fillStyle = '#FFFFFF'
+  ctx.fillStyle = palette.titleColor
   ctx.font = '700 58px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
   const lines = wrapText(ctx, title || '精彩内容分享', width - 168).slice(0, 3)
   let y = 235
@@ -145,7 +214,7 @@ export function generateArticleCoverDataUrl(title: string, tags: string[] = []):
   }
 
   // Accent divider
-  ctx.fillStyle = '#38BDF8'
+  ctx.fillStyle = palette.accent
   roundRect(ctx, 84, y + 12, 96, 7, 4)
   ctx.fill()
 
@@ -157,12 +226,21 @@ export function generateArticleCoverDataUrl(title: string, tags: string[] = []):
   for (const tag of tagList) {
     const label = `# ${tag}`
     const tw = ctx.measureText(label).width + 32
-    ctx.fillStyle = 'rgba(255,255,255,0.10)'
+    ctx.fillStyle = palette.tagBg
     roundRect(ctx, tx, ty - 30, tw, 44, 10)
     ctx.fill()
-    ctx.fillStyle = '#E2E8F0'
+    ctx.fillStyle = palette.tagText
     ctx.fillText(label, tx + 16, ty)
     tx += tw + 14
+  }
+
+  // Optional corner brand watermark
+  if (watermark.trim()) {
+    ctx.fillStyle = palette.watermarkColor
+    ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
+    const wm = watermark.trim()
+    const ww = ctx.measureText(wm).width
+    ctx.fillText(wm, width - 84 - ww, height - 96)
   }
 
   return canvas.toDataURL('image/png')
@@ -174,14 +252,15 @@ export interface XhsCardSection {
 }
 
 /**
- * 将文章自动渲染为小红书 3:4 竖版知识卡片（1 张封面卡 + N 张要点卡）
+ * 将文章自动渲染为 3:4 竖版知识卡片（1 张封面卡 + N 张要点卡 + 可选水印）
  */
 export function generateXhsCardsDataUrls(
   title: string,
   subtitle: string,
   sections: XhsCardSection[],
   tags: string[],
-  themeId: CardThemeId = 'paper'
+  themeId: CardThemeId = 'paper',
+  watermark = ''
 ): string[] {
   const palette = THEMES[themeId] || THEMES.paper
   const width = 900
@@ -192,6 +271,7 @@ export function generateXhsCardsDataUrls(
       : [{ heading: '核心要点', bullets: [subtitle || title || '点击右上角收藏，慢慢细读'] }]
   const totalPages = 1 + safeSections.length
   const urls: string[] = []
+  const wm = watermark.trim()
 
   // ---- Page 1: Cover Card ----
   {
@@ -206,7 +286,6 @@ export function generateXhsCardsDataUrls(
     ctx.fillStyle = grad
     ctx.fillRect(0, 0, width, height)
 
-    // Inner framed card
     ctx.fillStyle = palette.cardBg
     ctx.strokeStyle = palette.border
     ctx.lineWidth = 3
@@ -214,7 +293,6 @@ export function generateXhsCardsDataUrls(
     ctx.fill()
     ctx.stroke()
 
-    // Top pill
     ctx.fillStyle = palette.badgeBg
     roundRect(ctx, 108, 128, 224, 52, 26)
     ctx.fill()
@@ -222,7 +300,13 @@ export function generateXhsCardsDataUrls(
     ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
     ctx.fillText('✦ 收藏级干货整理', 128, 162)
 
-    // Big title
+    if (wm) {
+      ctx.fillStyle = palette.mutedColor
+      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
+      const ww = ctx.measureText(wm).width
+      ctx.fillText(wm, width - 108 - ww, 160)
+    }
+
     ctx.fillStyle = palette.titleColor
     ctx.font = '800 66px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
     const titleLines = wrapText(ctx, title || '实用干货分享', width - 216).slice(0, 4)
@@ -232,12 +316,10 @@ export function generateXhsCardsDataUrls(
       y += 94
     }
 
-    // Accent bar
     ctx.fillStyle = palette.accent
     roundRect(ctx, 108, y + 18, 110, 10, 5)
     ctx.fill()
 
-    // Subtitle / Summary preview
     if (subtitle) {
       ctx.fillStyle = palette.textColor
       ctx.font = '400 30px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
@@ -249,7 +331,6 @@ export function generateXhsCardsDataUrls(
       }
     }
 
-    // Footer tags & page counter
     const showTags = (tags.length > 0 ? tags : ['干货分享', '建议收藏']).slice(0, 3)
     ctx.fillStyle = palette.mutedColor
     ctx.font = '500 24px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
@@ -285,7 +366,6 @@ export function generateXhsCardsDataUrls(
     ctx.fill()
     ctx.stroke()
 
-    // Section index badge
     ctx.fillStyle = palette.badgeBg
     roundRect(ctx, 108, 120, 128, 46, 23)
     ctx.fill()
@@ -293,7 +373,6 @@ export function generateXhsCardsDataUrls(
     ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
     ctx.fillText(`PART ${String(idx + 1).padStart(2, '0')}`, 128, 151)
 
-    // Section heading
     ctx.fillStyle = palette.titleColor
     ctx.font = '800 44px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
     const hLines = wrapText(ctx, section.heading || '核心要点', width - 216).slice(0, 2)
@@ -307,12 +386,10 @@ export function generateXhsCardsDataUrls(
     ctx.fillRect(108, y + 6, width - 216, 2)
     y += 58
 
-    // Bullets
     ctx.font = '400 29px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
     const maxY = height - 175
     for (const bullet of section.bullets) {
       if (y > maxY) break
-      // Bullet dot
       ctx.fillStyle = palette.accent
       ctx.beginPath()
       ctx.arc(120, y - 10, 7, 0, Math.PI * 2)
@@ -328,10 +405,9 @@ export function generateXhsCardsDataUrls(
       y += 20
     }
 
-    // Footer
     ctx.fillStyle = palette.mutedColor
     ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'
-    ctx.fillText(title.slice(0, 18), 108, height - 122)
+    ctx.fillText(wm ? `${wm} · ${title.slice(0, 14)}` : title.slice(0, 18), 108, height - 122)
 
     const pText = `${String(pageNum).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`
     const pw = ctx.measureText(pText).width

@@ -7,7 +7,12 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react'
-import type { Article, PlatformId, SyncProgressEvent } from '@article-sync/shared'
+import type {
+  Article,
+  BrandSettings,
+  PlatformId,
+  SyncProgressEvent,
+} from '@article-sync/shared'
 import { MatrixView } from './components/MatrixView'
 import { PlatformsView } from './components/PlatformsView'
 import { SettingsView } from './components/SettingsView'
@@ -23,7 +28,13 @@ export const App: React.FC = () => {
   const [articles, setArticles] = useState<Article[]>([])
   const [activeArticleId, setActiveArticleId] = useState<string | null>(null)
   const [platforms, setPlatforms] = useState<PlatformBundle[]>([])
-  const [liveProgress, setLiveProgress] = useState<Partial<Record<PlatformId, SyncProgressEvent>>>({})
+  const [brand, setBrand] = useState<BrandSettings>({
+    watermark: '',
+    defaultCoverTheme: 'dark',
+  })
+  const [liveProgress, setLiveProgress] = useState<
+    Partial<Record<PlatformId, SyncProgressEvent>>
+  >({})
 
   const loadArticles = useCallback(async () => {
     const res = await api.listArticles()
@@ -35,13 +46,22 @@ export const App: React.FC = () => {
     setPlatforms(res.platforms)
   }, [])
 
+  const loadBrand = useCallback(async () => {
+    const res = await api.getSettings()
+    if (res.brand) setBrand(res.brand)
+  }, [])
+
   useEffect(() => {
-    api.health().then((h) => {
-      setBridgeConnected(h.bridge.connected)
-      setExtensionVersion(h.bridge.extensionVersion)
-    }).catch(() => {})
+    api
+      .health()
+      .then((h) => {
+        setBridgeConnected(h.bridge.connected)
+        setExtensionVersion(h.bridge.extensionVersion)
+      })
+      .catch(() => {})
     loadArticles().catch(() => {})
     loadPlatforms().catch(() => {})
+    loadBrand().catch(() => {})
 
     const unsubscribe = subscribeUiEvents((event) => {
       if (event.type === 'bridge_status') {
@@ -55,7 +75,7 @@ export const App: React.FC = () => {
       }
     })
     return unsubscribe
-  }, [loadArticles, loadPlatforms])
+  }, [loadArticles, loadPlatforms, loadBrand])
 
   const navItems: Array<{ id: NavTab; label: string; icon: React.ReactNode }> = [
     { id: 'workbench', label: '创作与分发', icon: <PenSquare className="h-4 w-4" /> },
@@ -132,20 +152,22 @@ export const App: React.FC = () => {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto">
-        {nav === 'workbench' && (
+      {/* Main Content Area: keep WorkbenchView mounted so switching tabs NEVER loses edits */}
+      <main className="relative flex-1 overflow-y-auto">
+        <div className={nav === 'workbench' ? 'h-full' : 'hidden'}>
           <WorkbenchView
             articles={articles}
             activeArticleId={activeArticleId}
             platforms={platforms}
+            brand={brand}
             bridgeConnected={bridgeConnected}
             liveProgress={liveProgress}
             onSelectArticle={(id) => setActiveArticleId(id)}
             onArticlesChanged={loadArticles}
             onResetLiveProgress={() => setLiveProgress({})}
           />
-        )}
+        </div>
+
         {nav === 'matrix' && (
           <MatrixView
             onEditArticle={(id) => {
@@ -165,6 +187,7 @@ export const App: React.FC = () => {
           <SettingsView
             bridgeConnected={bridgeConnected}
             extensionVersion={extensionVersion}
+            onSettingsSaved={loadBrand}
           />
         )}
       </main>

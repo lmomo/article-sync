@@ -4,6 +4,8 @@ import type {
   BridgeCookie,
   BridgeFetchRequest,
   BridgeFetchResponse,
+  PageFillRequest,
+  PageFillResponse,
   PlatformArticleConfig,
   PlatformId,
   SelectOption,
@@ -19,6 +21,7 @@ export interface BridgeRuntime {
   getCookies(domain: string): Promise<BridgeCookie[]>
   openTab(url: string): Promise<void>
   fillXiaohongshu(req: XhsFillRequest): Promise<XhsFillResponse>
+  fillPage(req: PageFillRequest): Promise<PageFillResponse>
 }
 
 export interface AssetStore {

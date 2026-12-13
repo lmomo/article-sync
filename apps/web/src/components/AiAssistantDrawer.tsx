@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import {
+  PLATFORM_ORDER,
   PLATFORM_RULES,
   type AiAdaptResult,
   type AiAssistAction,
@@ -282,6 +283,13 @@ export const AiAssistantDrawer: React.FC<Props> = ({
             </div>
           )}
 
+          {currentRes?.truncatedWarning && (
+            <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <span>{currentRes.truncatedWarning}</span>
+            </div>
+          )}
+
           {/* No-Key Prompt Copy Fallback */}
           {currentRes && !currentRes.usedAi && (
             <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -431,9 +439,7 @@ export const AiAssistantDrawer: React.FC<Props> = ({
                       设为总标题
                     </button>
                     {item.targetPlatform &&
-                      ['juejin', 'csdn', 'zhihu', 'bilibili', 'xiaohongshu'].includes(
-                        item.targetPlatform
-                      ) && (
+                      PLATFORM_ORDER.includes(item.targetPlatform as PlatformId) && (
                         <button
                           type="button"
                           onClick={() => {

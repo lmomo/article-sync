@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react'
-import type { PlatformId, PlatformSettings } from '@article-sync/shared'
+import { PLATFORM_GROUPS, type PlatformGroup, type PlatformId, type PlatformSettings } from '@article-sync/shared'
 import { api, type PlatformBundle } from '../lib/api'
 
 interface Props {
@@ -25,6 +25,12 @@ export const PlatformsView: React.FC<Props> = ({
   const [checkingAll, setCheckingAll] = useState(false)
   const [checkingId, setCheckingId] = useState<PlatformId | null>(null)
   const [savingId, setSavingId] = useState<PlatformId | null>(null)
+  const [groupFilter, setGroupFilter] = useState<PlatformGroup | 'all'>('all')
+
+  const filteredPlatforms =
+    groupFilter === 'all'
+      ? platforms
+      : platforms.filter((p) => p.rule.group === groupFilter)
 
   const handleCheckAll = async () => {
     setCheckingAll(true)
@@ -98,8 +104,37 @@ export const PlatformsView: React.FC<Props> = ({
         </div>
       )}
 
+      {/* Group Filter Bar */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setGroupFilter('all')}
+          className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+            groupFilter === 'all'
+              ? 'bg-slate-900 text-white'
+              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+          }`}
+        >
+          全部平台 ({platforms.length})
+        </button>
+        {PLATFORM_GROUPS.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            onClick={() => setGroupFilter(g.id)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              groupFilter === g.id
+                ? 'bg-slate-900 text-white'
+                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            {g.label} ({platforms.filter((p) => p.rule.group === g.id).length})
+          </button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {platforms.map(({ rule, settings }) => {
+        {filteredPlatforms.map(({ rule, settings }) => {
           const auth = settings.cachedAuth
           const isOnline = Boolean(auth?.isAuthenticated)
 
@@ -195,6 +230,30 @@ export const PlatformsView: React.FC<Props> = ({
                       </select>
                     </div>
                   )}
+                </div>
+
+                {/* Per-platform custom footer template */}
+                <div className="mt-3">
+                  <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                    文末小尾巴 / 原创声明（选填，同步到此平台时自动追加）
+                  </label>
+                  <input
+                    type="text"
+                    defaultValue={settings.defaultFooter || ''}
+                    key={`${rule.id}-${settings.defaultFooter || ''}`}
+                    onBlur={(e) => {
+                      const val = e.target.value.trim()
+                      if (val !== (settings.defaultFooter || '')) {
+                        handleUpdateDefault(rule.id, { defaultFooter: val })
+                      }
+                    }}
+                    placeholder={
+                      rule.riskLevel === 'high'
+                        ? '高风控平台建议留空，勿放微信/外链等引流词'
+                        : '例如：本文整理自个人实战笔记，欢迎点赞收藏交流。'
+                    }
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500 focus:bg-white"
+                  />
                 </div>
               </div>
 

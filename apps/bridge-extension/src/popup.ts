@@ -18,7 +18,7 @@ function refresh() {
     if (res.config) {
       serverUrlInput.value = res.config.serverUrl || 'ws://127.0.0.1:3456/ws/bridge'
       tokenInput.value = res.config.token || 'article-sync-local'
-      webUrlInput.value = res.config.webUrl || 'http://127.0.0.1:5173'
+      webUrlInput.value = res.config.webUrl || 'http://127.0.0.1:3456'
     }
   })
 }
@@ -30,7 +30,7 @@ saveBtn.addEventListener('click', () => {
       config: {
         serverUrl: serverUrlInput.value.trim() || 'ws://127.0.0.1:3456/ws/bridge',
         token: tokenInput.value.trim() || 'article-sync-local',
-        webUrl: webUrlInput.value.trim() || 'http://127.0.0.1:5173',
+        webUrl: webUrlInput.value.trim() || 'http://127.0.0.1:3456',
       },
     },
     () => {
@@ -44,7 +44,7 @@ saveBtn.addEventListener('click', () => {
 })
 
 openWebBtn.addEventListener('click', () => {
-  const url = webUrlInput.value.trim() || 'http://127.0.0.1:5173'
+  const url = webUrlInput.value.trim() || 'http://127.0.0.1:3456'
   chrome.tabs.create({ url })
 })
 
