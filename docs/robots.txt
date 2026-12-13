@@ -1,0 +1,27 @@
+User-agent: *
+Allow: /
+
+# Welcome AI Search & Generative Engine Crawlers (GEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+Sitemap: https://lmomo.github.io/article-sync/sitemap.xml
+# LLMs.txt: https://lmomo.github.io/article-sync/llms.txt
