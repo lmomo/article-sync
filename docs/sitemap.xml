@@ -1,15 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://lmomo.github.io/article-sync/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://lmomo.github.io/article-sync/screenshots/workbench.png</image:loc>
+      <image:title>Article Sync 创作与分发工作台</image:title>
+      <image:caption>粘贴 Markdown 自动清洗排版、一键生成封面、更新摘要并配置 16 平台分类与标签后安全同步</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://lmomo.github.io/article-sync/screenshots/ai-assistant.png</image:loc>
+      <image:title>Article Sync 8 合 1 AI 创作与多端分发助手</image:title>
+      <image:caption>内置一键多端适配、AI 摘要、去 AI 味润色、爆款标题、风控自检、排版增强、3:4 卡片图与多平台生图提示词</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://lmomo.github.io/article-sync/screenshots/matrix.png</image:loc>
+      <image:title>Article Sync 16 平台分发矩阵</image:title>
+      <image:caption>左右固定文章标题与操作列，横向总览 16 大平台草稿、已发布或失败状态，支持搜索与分页</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://lmomo.github.io/article-sync/screenshots/platforms.png</image:loc>
+      <image:title>Article Sync 平台账号与默认规则管理</image:title>
+      <image:caption>集中检测 16 大内容平台浏览器登录态，并配置默认发布模式、分类、标签与专属文末声明</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://lmomo.github.io/article-sync/screenshots/settings.png</image:loc>
+      <image:title>Article Sync 桥接扩展与大模型配置</image:title>
+      <image:caption>支持应用商店与离线双模式桥接安装，以及 DeepSeek、通义千问、豆包、Magpie/Ollama 等 14 项模型预设</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://lmomo.github.io/article-sync/llms.txt</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://lmomo.github.io/article-sync/llms-full.txt</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
 </urlset>

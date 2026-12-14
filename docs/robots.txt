@@ -1,27 +1,79 @@
+# Article Sync — Robots Policy (SEO & GEO Friendly)
+# Explicitly welcomes traditional search engines and AI / Generative Search crawlers.
+
 User-agent: *
 Allow: /
 
-# Welcome AI Search & Generative Engine Crawlers (GEO)
+# OpenAI (ChatGPT Search & Training)
 User-agent: GPTBot
 Allow: /
 
 User-agent: OAI-SearchBot
 Allow: /
 
+User-agent: ChatGPT-User
+Allow: /
+
+# Anthropic (Claude Search & Assistant)
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+# Perplexity AI
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+# Google (Search & Gemini / AI Overviews)
+User-agent: Googlebot
 Allow: /
 
 User-agent: Google-Extended
 Allow: /
 
-User-agent: Bytespider
+# Microsoft Bing / Copilot
+User-agent: Bingbot
 Allow: /
 
+# Apple Intelligence / Siri
+User-agent: Applebot-Extended
+Allow: /
+
+# Meta & Amazon AI
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+# Chinese Search & AI Engines (Baidu, Doubao/Toutiao, WeChat/Sogou, Huawei Petal, Quark/Yisou, 360)
 User-agent: Baiduspider
 Allow: /
 
+User-agent: Bytespider
+Allow: /
+
+User-agent: Sogou web spider
+Allow: /
+
+User-agent: PetalBot
+Allow: /
+
+User-agent: YisouSpider
+Allow: /
+
+User-agent: 360Spider
+Allow: /
+
 Sitemap: https://lmomo.github.io/article-sync/sitemap.xml
-# LLMs.txt: https://lmomo.github.io/article-sync/llms.txt
+
+# Machine-Readable LLM Context (llmstxt.org)
+# Index: https://lmomo.github.io/article-sync/llms.txt
+# Full Context: https://lmomo.github.io/article-sync/llms-full.txt

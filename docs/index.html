@@ -3,97 +3,265 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Article Sync — 写好一篇，一键安全分发 16 大内容平台 | SEO &amp; GEO 内容分发工作台</title>
-  <meta name="description" content="Article Sync 是面向大模型时代创作者的开源本地多平台内容聚合分发工作台。一键清洗 Markdown、内置 8 合 1 AI 助手，兼容微信公众号、知乎、掘金、CSDN、小红书、B站专栏、抖音等 16 大平台，全面提升传统搜索 SEO 收录与 AI 搜索 GEO 引用率，草稿优先安全防风控，免环境双击即用。" />
-  <meta name="keywords" content="Article Sync,多平台文章同步,文章一键分发,微信公众号同步,知乎掘金CSDN同步,小红书图文卡片生成,GEO优化,AI搜索优化,生成式引擎优化,SEO内容分发,Markdown清洗,去AI味润色,本地内容管理,Chrome桥接扩展" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Article Sync — 写好一篇，一键安全分发 16 大内容平台 | 开源本地 SEO &amp; GEO 分发工作台</title>
+  <meta name="description" content="Article Sync 是 MIT 开源、100% 本地运行的个人多平台内容聚合分发工作台。一键清洗大模型 Markdown、内置 8 合 1 AI 创作助手与 14 项模型网关预设，安全同步微信公众号、知乎、掘金、CSDN、小红书、B站、抖音等 16 大主流平台，全面提升 SEO 自然收录与 DeepSeek/豆包/Kimi/ChatGPT 的 GEO 引用率，免装 Node.js 双击即用。" />
+  <meta name="keywords" content="Article Sync,多平台文章同步,开源文章同步工具,文章一键分发,微信公众号同步,知乎掘金CSDN同步,小红书3:4知识卡片生成,GEO优化,生成式引擎优化,AI搜索引用优化,SEO内容分发,Markdown清洗,去AI味润色,本地内容管理,Chrome桥接扩展" />
   <meta name="author" content="Article Sync Open Source Contributors" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="baidu-site-verification" content="codeva-FlmlaSmlm1" />
+  <meta property="article:modified_time" content="2026-12-14T10:30:00+08:00" />
   <link rel="canonical" href="https://lmomo.github.io/article-sync/" />
-  <link rel="alternate" type="text/plain" title="LLMs.txt (GEO AI Crawler Guide)" href="./llms.txt" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M48 16 33 48l-6-13-13-6L48 16Zm0 0-21 21' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="alternate" type="text/plain" title="LLMs.txt (GEO AI Index)" href="./llms.txt" />
+  <link rel="alternate" type="text/markdown" title="LLMs-Full.txt (GEO Full Technical Knowledge Base)" href="./llms-full.txt" />
 
-  <!-- Open Graph (WeChat / Slack / Discord / LinkedIn) -->
+  <!-- Open Graph (WeChat / Slack / Discord / LinkedIn / AI Preview) -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:site_name" content="Article Sync" />
   <meta property="og:url" content="https://lmomo.github.io/article-sync/" />
-  <meta property="og:title" content="Article Sync — 写好一篇，一键安全分发 16 大内容平台（支持 SEO &amp; GEO 优化）" />
-  <meta property="og:description" content="本地运行、零账号上传、草稿优先防风控。兼容公众号/知乎/掘金/CSDN/小红书/B站/抖音等 16 大平台，助你用高权重多源矩阵提升 SEO 收录与 AI 搜索（DeepSeek/豆包/Kimi/ChatGPT）GEO 引用率。" />
+  <meta property="og:title" content="Article Sync — 写好一篇，一键安全分发 16 大内容平台（开源本地 SEO &amp; GEO 工作台）" />
+  <meta property="og:description" content="100% 本地 SQLite 存储、零账号密码上传、草稿优先防风控。兼容公众号/知乎/掘金/CSDN/小红书/B站/抖音等 16 大平台与 8 合 1 AI 助手，系统提升 SEO 收录与 AI 搜索（DeepSeek/豆包/Kimi/ChatGPT）GEO 引用率。" />
+  <meta property="og:image" content="https://lmomo.github.io/article-sync/screenshots/workbench.png" />
+  <meta property="og:image:secure_url" content="https://lmomo.github.io/article-sync/screenshots/workbench.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="2160" />
+  <meta property="og:image:height" content="1350" />
+  <meta property="og:image:alt" content="Article Sync 本地多平台创作与分发工作台实机界面截图" />
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Article Sync — 16 大内容平台一键安全分发与 SEO/GEO 增长工作台" />
-  <meta name="twitter:description" content="专为大模型时代创作者打造的本地聚合分发平台：Markdown 清洗、8 合 1 AI 助手、16 平台合规分发、免装 Node.js 双击即用。" />
+  <meta name="twitter:description" content="MIT 开源纯本地分发平台：Markdown 清洗、8 合 1 AI 助手、16 平台安全同步（12 API + 4 页面填充）、免装 Node.js 双击即用。" />
+  <meta name="twitter:image" content="https://lmomo.github.io/article-sync/screenshots/workbench.png" />
+  <meta name="twitter:image:alt" content="Article Sync 本地多平台创作与分发工作台实机界面截图" />
 
-  <!-- Structured Data (JSON-LD) for Search Engines (SEO) & AI Search Citation (GEO) -->
+  <!-- Mark JS-enabled browsers early so non-JS AI crawlers always see full static panels -->
+  <script>document.documentElement.classList.add('js-ready');</script>
+
+  <!-- Linked Knowledge Graph (Schema.org JSON-LD) for Search Engines (SEO) & Generative AI Engines (GEO) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "SoftwareApplication",
+        "@type": "Organization",
+        "@id": "https://lmomo.github.io/article-sync/#organization",
+        "name": "Article Sync Open Source Project",
+        "url": "https://lmomo.github.io/article-sync/",
+        "sameAs": [
+          "https://github.com/lmomo/article-sync"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://lmomo.github.io/article-sync/#website",
+        "url": "https://lmomo.github.io/article-sync/",
         "name": "Article Sync",
-        "alternateName": "Article Sync 个人多平台内容聚合分发工作台",
+        "alternateName": "Article Sync 个人多平台内容聚合分发台",
+        "inLanguage": "zh-CN",
+        "publisher": {
+          "@id": "https://lmomo.github.io/article-sync/#organization"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://lmomo.github.io/article-sync/#webpage",
+        "url": "https://lmomo.github.io/article-sync/",
+        "name": "Article Sync — 写好一篇，一键安全分发 16 大内容平台 | 开源本地 SEO & GEO 分发工作台",
+        "isPartOf": {
+          "@id": "https://lmomo.github.io/article-sync/#website"
+        },
+        "about": {
+          "@id": "https://lmomo.github.io/article-sync/#software"
+        },
+        "mainEntity": {
+          "@id": "https://lmomo.github.io/article-sync/#software"
+        },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://lmomo.github.io/article-sync/screenshots/workbench.png",
+          "width": 2160,
+          "height": 1350,
+          "caption": "Article Sync 创作与分发工作台实机界面"
+        },
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-13",
+        "dateModified": "2026-12-14",
+        "speakable": {
+          "@type": "SpeakableSpecification",
+          "cssSelector": [
+            ".geo-tldr-def",
+            ".hero-sub",
+            "#seo-geo-heading"
+          ]
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://lmomo.github.io/article-sync/#software",
+        "name": "Article Sync",
+        "alternateName": [
+          "Article Sync 个人多平台内容聚合分发工作台",
+          "多平台文章一键同步工具"
+        ],
         "applicationCategory": "ProductivityApplication",
-        "applicationSubCategory": "Content Publishing & Multi-Platform Distribution",
-        "operatingSystem": "macOS (Apple Silicon & Intel), Windows 10/11",
+        "applicationSubCategory": "Multi-Platform Content Publishing & GEO Distribution Workbench",
+        "operatingSystem": "macOS (Apple Silicon ARM64 & Intel x64), Windows 10/11 (64-bit)",
+        "softwareRequirements": "Chrome 或 Edge 116+ 浏览器；绿色版免装 Node.js，开发者源码运行需 Node.js >= 22.13 与 pnpm >= 9",
         "softwareVersion": "1.0.0",
+        "datePublished": "2026-12-13",
+        "dateModified": "2026-12-14",
         "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
         "url": "https://lmomo.github.io/article-sync/",
         "downloadUrl": "https://github.com/lmomo/article-sync/releases/latest",
         "codeRepository": "https://github.com/lmomo/article-sync",
+        "sameAs": [
+          "https://github.com/lmomo/article-sync",
+          "https://github.com/lmomo/article-sync/releases/latest"
+        ],
+        "author": {
+          "@id": "https://lmomo.github.io/article-sync/#organization"
+        },
         "inLanguage": "zh-CN",
-        "description": "开源本地多平台文章聚合管理与安全分发平台。采用本地 Web 管理后台 + 极简 Chrome/Edge MV3 桥接扩展架构，兼容微信公众号、知乎、掘金、CSDN、小红书图文、哔哩哔哩专栏、今日头条、百度百家号、微博、抖音图文/长文、博客园、51CTO、简书、思否、开源中国等 16 个中国主流平台，内置 8 合 1 AI 创作与 SEO/GEO 结构优化引擎。",
+        "keywords": "多平台文章同步,文章一键分发,GEO优化,生成式引擎优化,SEO内容分发,微信公众号同步,知乎同步,掘金同步,小红书卡片生成,本地开源内容管理",
+        "description": "Article Sync 是一款 MIT 协议开源、100% 本地运行的个人多平台内容聚合分发工作台。采用本地 Web 管理后台（127.0.0.1:3456）+ 极简 Chrome/Edge MV3 桥接扩展架构，兼容微信公众号、知乎专栏、稀土掘金、CSDN 博客、小红书图文、哔哩哔哩专栏、今日头条、百度百家号、微博头条文章、抖音图文、抖音长文、博客园、51CTO 博客、简书、思否 SegmentFault、开源中国 OSChina 共 16 大国内主流平台，内置 8 合 1 AI 创作与 SEO/GEO 结构优化引擎及 14 项模型网关预设。",
+        "image": "https://lmomo.github.io/article-sync/screenshots/workbench.png",
+        "screenshot": [
+          {
+            "@type": "ImageObject",
+            "url": "https://lmomo.github.io/article-sync/screenshots/workbench.png",
+            "width": 2160,
+            "height": 1350,
+            "caption": "创作与分发工作台：Markdown 自动清洗、摘要更新与 16 平台分类标签配置"
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://lmomo.github.io/article-sync/screenshots/ai-assistant.png",
+            "width": 2160,
+            "height": 1350,
+            "caption": "8 合 1 AI 创作与多端分发助手：去 AI 味、爆款标题、风控自检、排版增强与 3:4 卡片图"
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://lmomo.github.io/article-sync/screenshots/matrix.png",
+            "width": 2160,
+            "height": 1350,
+            "caption": "16 平台分发矩阵：左右固定列横向总览全网草稿与发布状态，支持搜索与分页"
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://lmomo.github.io/article-sync/screenshots/platforms.png",
+            "width": 2160,
+            "height": 1350,
+            "caption": "平台账号与默认安全规则：实时检测 16 平台浏览器登录态与专属文末声明"
+          },
+          {
+            "@type": "ImageObject",
+            "url": "https://lmomo.github.io/article-sync/screenshots/settings.png",
+            "width": 2160,
+            "height": 1350,
+            "caption": "桥接与国产大模型配置：商店/离线双模式安装与 14 项模型/本地网关预设"
+          }
+        ],
         "offers": {
           "@type": "Offer",
           "price": "0",
-          "priceCurrency": "CNY"
+          "priceCurrency": "CNY",
+          "availability": "https://schema.org/InStock"
+        },
+        "audience": {
+          "@type": "Audience",
+          "audienceType": "技术博主、自媒体创作者、独立开发者、AI 辅助写作用户与 SEO/GEO 内容运营者"
         },
         "featureList": [
-          "兼容国内 16 大主流图文与技术平台一键安全同步",
-          "草稿优先与风控自动降级兜底机制，保护创作者账号安全",
-          "大模型 Markdown 自动清洗：提取 H1 标题、去套话、代码块标准化",
-          "内置 8 合 1 AI 创作引擎：一键多端适配、AI 摘要（3 风格）、去 AI 味润色、爆款标题、风控合规自检、3:4 知识卡片图、多平台比例生图提示词",
-          "原生助力 SEO 与 GEO（生成式引擎优化）：结构化标题层级、TL;DR 导读块与高权重中文平台多源覆盖",
-          "支持 DeepSeek、通义千问、豆包、智谱 GLM、Kimi、硅基流动及 Magpie/Ollama 本地网关",
-          "100% 本地 SQLite 数据存储，免安装 Node.js 绿色版解压双击即用"
+          "兼容国内 16 大主流图文与技术平台（12 个官方草稿 API 通道 + 4 个高风控平台 Chrome 真实页面安全填充）",
+          "风控优先调度：默认优先存草稿，API 最大并发 2，掘金/CSDN/博客园直发遇阻自动降级存草稿",
+          "二次同步自动复用历史草稿 ID 原地更新，图床按 SHA-256 哈希去重缓存，彻底防防盗链裂图",
+          "大模型 Markdown 自动清洗：提取唯一 H1 标题、剔除开场结语套话、标准化代码块语言，2 秒防抖自动保存",
+          "内置 8 合 1 AI 创作引擎：一键多端适配、AI 摘要（3 风格）、爆款标题实验室、去 AI 味深度润色（支持 24,000 字与撤销）、风控合规自检、排版结构增强（TL;DR + H2/H3）、3:4 知识卡片图、5 比例生图提示词",
+          "内置 14 项大模型与本地网关预设：DeepSeek、通义千问、豆包、智谱 GLM、Kimi、硅基流动、腾讯混元、讯飞星火、MiniMax、Magpie 本地网关、Ollama 本机模型、OpenRouter、OpenAI 及自定义接口",
+          "100% 本地 Node 原生 node:sqlite 存储，支持免装 Node.js 绿色版解压双击即用"
+        ]
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://lmomo.github.io/article-sync/#supported-platforms",
+        "name": "Article Sync 支持的 16 大国内主流内容平台",
+        "numberOfItems": 16,
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "微信公众号（Bridge 官方草稿 API · 富文本 HTML · ≤64字）" },
+          { "@type": "ListItem", "position": 2, "name": "知乎专栏（Bridge 官方草稿 API · Draft.js/LaTeX · ≤100字）" },
+          { "@type": "ListItem", "position": 3, "name": "今日头条（Chrome 真实页面安全填充 · ≤30字）" },
+          { "@type": "ListItem", "position": 4, "name": "百度百家号（Bridge 官方草稿 API · 富文本 HTML · ≤64字）" },
+          { "@type": "ListItem", "position": 5, "name": "微博头条文章（Bridge 官方 v5 草稿 API · ≤64字）" },
+          { "@type": "ListItem", "position": 6, "name": "哔哩哔哩专栏（Bridge 官方草稿 API · 官方分区 · ≤40字）" },
+          { "@type": "ListItem", "position": 7, "name": "抖音长文（Chrome 真实页面安全填充 · ≤30字）" },
+          { "@type": "ListItem", "position": 8, "name": "简书（Bridge 官方 Markdown API · 个人文集 · ≤80字）" },
+          { "@type": "ListItem", "position": 9, "name": "小红书图文（3:4 知识卡片图 · Chrome 真实页面安全填充 · ≤20字）" },
+          { "@type": "ListItem", "position": 10, "name": "抖音图文（3:4 知识卡片图 · Chrome 真实页面安全填充 · ≤30字）" },
+          { "@type": "ListItem", "position": 11, "name": "稀土掘金（Bridge 官方 Markdown API · 草稿/直发兜底 · ≤80字）" },
+          { "@type": "ListItem", "position": 12, "name": "CSDN 博客（Bridge 官方 Markdown API · 草稿/直发兜底 · ≤100字）" },
+          { "@type": "ListItem", "position": 13, "name": "博客园（Bridge 官方 Markdown API · 草稿/直发兜底 · ≤120字）" },
+          { "@type": "ListItem", "position": 14, "name": "51CTO 博客（Bridge 官方 Markdown API · 安全草稿 · ≤80字）" },
+          { "@type": "ListItem", "position": 15, "name": "思否 SegmentFault（Bridge 官方 Markdown API · 安全草稿 · ≤80字）" },
+          { "@type": "ListItem", "position": 16, "name": "开源中国 OSChina（Bridge 官方 Markdown API · 安全草稿 · ≤100字）" }
         ]
       },
       {
         "@type": "HowTo",
+        "@id": "https://lmomo.github.io/article-sync/#howto",
         "name": "如何在零开发环境电脑上 3 步使用 Article Sync 一键分发文章到 16 大平台",
-        "description": "无需安装 Node.js 或任何开发工具，通过免环境绿色版在 3 分钟内完成部署与多平台安全分发。",
+        "description": "无需安装 Node.js 或任何开发工具，通过免环境绿色版在 3 分钟内完成本地部署与多平台安全分发。",
         "totalTime": "PT3M",
+        "tool": [
+          { "@type": "HowToTool", "name": "Article Sync 免环境绿色版（macOS / Windows）" },
+          { "@type": "HowToTool", "name": "Chrome 或 Edge 116+ 浏览器及桥接扩展" }
+        ],
         "step": [
           {
             "@type": "HowToStep",
             "position": 1,
-            "name": "下载免环境绿色版并双击启动",
-            "text": "前往 GitHub Releases 下载对应系统压缩包（macOS Apple Silicon / Intel 或 Windows 64 位），解压后双击 Start-ArticleSync.command 或 Start-ArticleSync.bat，浏览器会自动打开本地管理后台 http://127.0.0.1:3456。"
+            "name": "下载绿色包，双击启动",
+            "url": "https://lmomo.github.io/article-sync/#download",
+            "text": "前往 GitHub Releases 下载对应系统压缩包（macOS Apple Silicon / Intel 或 Windows 64 位），解压后双击 Start-ArticleSync.command（Mac）或 Start-ArticleSync.bat（Windows），浏览器会自动打开本地管理后台 http://127.0.0.1:3456。"
           },
           {
             "@type": "HowToStep",
             "position": 2,
-            "name": "安装 Chrome / Edge 桥接扩展",
+            "name": "安装浏览器桥接扩展",
+            "url": "https://lmomo.github.io/article-sync/#download",
             "text": "在管理后台「桥接与设置」选择应用商店一键安装，或点击「打开本地扩展文件夹」将内置 chrome-extension 目录以开发者模式加载到 Chrome/Edge，无需提交任何平台账号密码。"
           },
           {
             "@type": "HowToStep",
             "position": 3,
-            "name": "粘贴文章并一键同步草稿或发布",
-            "text": "在「创作与分发」粘贴 Markdown 或大模型生成的文章，按需使用去 AI 味、AI 摘要、风控自检与排版增强优化 SEO/GEO 结构，勾选目标平台组合后一键安全同步。"
+            "name": "粘贴正文，一键分发",
+            "url": "https://lmomo.github.io/article-sync/#download",
+            "text": "确认浏览器已登录目标平台后，在「创作与分发」粘贴 Markdown 或大模型生成的文章，按需使用去 AI 味、AI 摘要、风控自检与排版增强优化 SEO/GEO 结构，勾选目标平台组合后一键安全同步。"
           }
         ]
       },
       {
         "@type": "FAQPage",
+        "@id": "https://lmomo.github.io/article-sync/#faq",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "什么是 Article Sync？它和普通云端文章同步工具有什么区别？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Article Sync 是 MIT 开源、永久免费的纯本地多平台内容聚合分发工作台。与需要上传账号 Cookie 或按月付费的云端群发 SaaS 不同，它完全运行在你自己的电脑（127.0.0.1:3456 + 本地 SQLite），通过极简 Chrome/Edge MV3 桥接扩展复用本机浏览器登录态，坚持草稿优先与高风控平台页面安全填充，并深度内置 8 合 1 AI 创作与 SEO/GEO 优化引擎。"
+            }
+          },
           {
             "@type": "Question",
             "name": "用 Article Sync 多平台分发对 SEO 和 GEO（AI 搜索引用）有什么帮助？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "传统搜索引擎（百度、必应、Google）与生成式 AI 搜索引擎（DeepSeek、豆包、腾讯元宝、Kimi、ChatGPT、Perplexity）高度依赖知乎、微信公众号、掘金、CSDN、博客园、B站专栏、头条与百家号等高权重中文语料源。Article Sync 通过 16 平台高权重覆盖建立多源权威背书，并借助内置「排版结构增强（H2/H3 + TL;DR 导读）」「60~95 字高密度 AI 摘要」和「去 AI 味润色」大幅提升机器可读性与原创度，同时拉升 SEO 自然收录率与 GEO 大模型引用率。"
+              "text": "传统搜索引擎（百度、必应、Google）与生成式 AI 搜索引擎（DeepSeek、豆包、腾讯元宝、Kimi、ChatGPT、Perplexity）高度依赖知乎、微信公众号、掘金、CSDN、博客园、B站专栏、头条与百家号等高权重中文语料源。Article Sync 不仅能将优质内容合规铺满 16 大平台建立多源权威背书，还内置「排版结构增强（H2/H3 + TL;DR 导读）」「60~95 字高信息密度 AI 摘要」和「去 AI 味润色」，同步提升传统 SEO 自然收录率与 AI 搜索 GEO 引用率。"
             }
           },
           {
@@ -101,39 +269,47 @@
             "name": "不会写代码、电脑里没装 Node.js 可以用 Article Sync 吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "完全可以。在 GitHub Releases 下载对应系统的免环境绿色版 ZIP，解压后直接双击 Start-ArticleSync.command（macOS）或 Start-ArticleSync.bat（Windows）即可启动，无需命令行操作或配置 Node.js。"
+              "text": "完全可以。前往 GitHub Releases 下载对应系统的免环境绿色版 ZIP（内置便携运行环境与离线浏览器扩展），解压后直接双击 Start-ArticleSync.command（macOS）或 Start-ArticleSync.bat（Windows）即可启动，无需任何命令行操作或配置 Node.js。"
             }
           },
           {
             "@type": "Question",
-            "name": "一键同步到多个平台会不会触发风控或封号？",
+            "name": "一键同步到 16 个平台会不会触发风控或封号？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Article Sync 将账号安全放在首位：默认全部优先保存为平台草稿，采用低并发队列与随机节流间隔，并内置发布前合规自检与一键体检；即使选择直接发布，遇到缺少必填标签、摘要不足或风控拦截也会自动安全降级为草稿。"
+              "text": "Article Sync 将账号安全放在首位：默认全部优先保存为平台草稿；API 通道限制最大并发 2；小红书图文、抖音图文、抖音长文与今日头条 4 个强风控平台绝不逆向签名接口，全部走 Chrome 真实页面安全填充；即便在掘金、CSDN 或博客园开启直发，遇到缺必填标签、摘要不足或风控拦截也会自动安全降级为草稿。"
             }
           },
           {
             "@type": "Question",
-            "name": "需要把公众号、知乎、掘金账号密码交给软件吗？",
+            "name": "需要把公众号、知乎、掘金的账号密码交给软件吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "完全不需要。Article Sync 通过极简 Chrome/Edge 桥接扩展复用本机浏览器登录态，不收集不上传任何账号密码或 Cookie，所有文章与本地图片均保存在电脑本地 data/ 目录的 SQLite 数据库中。"
+              "text": "完全不需要。软件通过极简 Chrome/Edge 桥接扩展复用你本机浏览器已有登录态，不收集、不上传任何账号密码或 Cookie；所有文章、同步日志和本地图片均保存在电脑本地 data/ 目录的 SQLite 数据库中。"
             }
           },
           {
             "@type": "Question",
-            "name": "没有大模型 API Key 能使用 AI 辅助功能吗？",
+            "name": "没有大模型 API Key 能使用内置 8 合 1 AI 辅助功能吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "可以。配置 DeepSeek、通义千问、豆包、智谱 GLM、Kimi 或本地 Magpie/Ollama 网关后可一键直出结果；如果没有 API Key，每个 AI 工具都支持一键复制结构化提示词，去网页版大模型生成后粘贴回工作台即可自动解析应用。"
+              "text": "可以。配置 DeepSeek、通义千问、豆包、智谱 GLM、Kimi 等国产接口或本机免 Key 的 Magpie / Ollama 网关后可一键直出结果；如果没有 API Key，每个 AI 工具都支持一键复制结构化提示词，去网页版大模型生成后贴回工作台即可自动解析应用，多平台生图提示词还支持免 AI 极速生成模式。"
             }
           },
           {
             "@type": "Question",
-            "name": "小红书和抖音图文不支持纯文字，软件是怎么处理的？",
+            "name": "小红书和抖音图文不支持纯文字，Article Sync 是怎么处理的？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "软件内置 3:4 竖版知识卡片生成器，能将长文章精炼为 4~6 张 1080x1440 高清图文卡片并搭配口语文案，自动上传配图并填入小红书或抖音创作者后台保存为草稿，最后由创作者确认发布。"
+              "text": "软件内置 3:4 竖版知识卡片工作室，可将长文提炼为 4~6 张 1080×1440 高清 PNG 知识卡片（支持 4 套视觉主题与个人品牌水印），搭配去 Markdown 符号的口语文案与 #话题，通过 Chrome 真实页面自动上传配图并填入草稿箱，最后由创作者确认发布。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "文章修改后重新同步会产生重复草稿吗？外链图片换平台会裂图吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。同篇文章二次同步时，系统会自动复用历史记录中的 remote_post_id 原地更新对应平台草稿；正文图片（含 Cmd+V 粘图与网页 URL 剪藏）会自动本地化并上传到各平台官方图床，同时基于 SHA-256 哈希去重缓存，避免裂图与重复上传。"
             }
           }
         ]
@@ -168,13 +344,30 @@
       font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--ink);
       background: var(--bg);
-      line-height: 1.6;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; }
+    img { max-width: 100%; height: auto; display: block; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     .container {
       width: 100%;
@@ -198,10 +391,10 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(250, 251, 255, 0.82);
+      background: rgba(250, 251, 255, 0.86);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.78);
     }
     .nav-inner {
       display: flex;
@@ -231,7 +424,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
       font-size: 14px;
       font-weight: 500;
       color: var(--ink-2);
@@ -286,7 +479,7 @@
 
     /* Hero */
     .hero {
-      padding: 72px 0 64px;
+      padding: 68px 0 56px;
       text-align: center;
     }
     .hero-badge {
@@ -295,13 +488,13 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid rgba(79, 70, 229, 0.22);
       box-shadow: 0 2px 10px rgba(79, 70, 229, 0.08);
       font-size: 12.5px;
       font-weight: 600;
       color: var(--primary);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
     .pulse-dot {
       width: 8px;
@@ -311,8 +504,8 @@
       box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
     }
     .hero h1 {
-      font-size: clamp(34px, 5.2vw, 58px);
-      line-height: 1.15;
+      font-size: clamp(34px, 5.2vw, 56px);
+      line-height: 1.16;
       font-weight: 850;
       letter-spacing: -0.03em;
       color: var(--ink);
@@ -326,11 +519,11 @@
       color: transparent;
     }
     .hero-sub {
-      font-size: clamp(15px, 1.8vw, 18px);
+      font-size: clamp(15px, 1.8vw, 17.5px);
       color: var(--ink-2);
-      max-width: 720px;
-      margin: 0 auto 32px;
-      line-height: 1.7;
+      max-width: 740px;
+      margin: 0 auto 30px;
+      line-height: 1.72;
     }
     .hero-ctas {
       display: flex;
@@ -338,7 +531,7 @@
       align-items: center;
       justify-content: center;
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
     .hero-trust {
       display: flex;
@@ -348,7 +541,7 @@
       gap: 10px 24px;
       font-size: 13px;
       color: var(--ink-3);
-      margin-bottom: 48px;
+      margin-bottom: 44px;
     }
     .hero-trust span {
       display: inline-flex;
@@ -566,12 +759,88 @@
     }
     .demo-footer-note { font-size: 11.5px; color: #64748b; }
 
+    /* GEO Answer-First TL;DR Facts Capsule */
+    .tldr-section {
+      padding: 44px 0 24px;
+    }
+    .tldr-card {
+      background: #fff;
+      border: 1px solid rgba(79, 70, 229, 0.22);
+      border-left: 4px solid var(--primary);
+      border-radius: 20px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow-md);
+    }
+    .tldr-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .tldr-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 750;
+      color: var(--primary);
+      background: #eef2ff;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .tldr-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .tldr-meta a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .geo-tldr-def {
+      font-size: 15.5px;
+      line-height: 1.78;
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+    .facts-dl {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .fact-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+    }
+    .fact-item dt {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+    .fact-item dd {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
     /* Sections Common */
-    section { padding: 84px 0; }
+    section { padding: 80px 0; }
     .section-head {
       text-align: center;
-      max-width: 720px;
-      margin: 0 auto 52px;
+      max-width: 740px;
+      margin: 0 auto 48px;
     }
     .section-eyebrow {
       display: inline-block;
@@ -586,15 +855,145 @@
       margin-bottom: 12px;
     }
     .section-head h2 {
-      font-size: clamp(26px, 3.6vw, 38px);
+      font-size: clamp(26px, 3.5vw, 37px);
       font-weight: 800;
       letter-spacing: -0.025em;
-      line-height: 1.22;
+      line-height: 1.24;
       margin-bottom: 12px;
     }
     .section-head p {
       font-size: 15.5px;
       color: var(--ink-3);
+    }
+
+    /* Product Screenshots Gallery */
+    .gallery-section {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 18px;
+    }
+    .shot-card {
+      grid-column: span 2;
+      background: #fafbff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .shot-card.featured {
+      grid-column: span 3;
+    }
+    .shot-card:hover {
+      border-color: #a5b4fc;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .shot-img-btn {
+      display: block;
+      width: 100%;
+      border: none;
+      padding: 0;
+      background: #0f172a;
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+    }
+    .shot-img-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .shot-card:hover .shot-img-btn img {
+      transform: scale(1.02);
+    }
+    .shot-zoom-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .shot-card figcaption {
+      padding: 14px 16px 16px;
+    }
+    .shot-title {
+      font-size: 14.5px;
+      font-weight: 750;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .shot-desc {
+      font-size: 12.8px;
+      color: var(--ink-3);
+      line-height: 1.55;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 1100px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #f8fafc;
+      gap: 12px;
+    }
+    .lightbox-caption {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .lightbox-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .lightbox-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .lightbox-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .lightbox-img {
+      width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #020617;
     }
 
     /* Pain Points Compare */
@@ -652,7 +1051,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
     }
     .filter-tab {
       padding: 8px 16px;
@@ -680,7 +1079,12 @@
       background: #fafbff;
       padding: 16px;
       transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
     }
+    .plat-card[hidden] { display: none; }
     .plat-card:hover {
       background: #fff;
       border-color: #c7d2fe;
@@ -691,7 +1095,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 6px;
     }
     .plat-name {
       display: inline-flex;
@@ -699,6 +1104,7 @@
       gap: 8px;
       font-size: 15px;
       font-weight: 700;
+      color: var(--ink);
     }
     .plat-fmt {
       font-size: 11px;
@@ -707,25 +1113,43 @@
       border-radius: 6px;
       background: #eef2ff;
       color: #4338ca;
+      white-space: nowrap;
     }
-    .plat-desc { font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+    .plat-desc { font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
+    .plat-spec-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .spec-chip {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--ink-2);
+    }
+    .spec-chip.safe-page { background: #fffbeb; color: #b45309; }
+    .spec-chip.direct-ok { background: #ecfdf5; color: #047857; }
 
-    /* AI Suite */
+    /* 8-in-1 AI Suite (Static SSR Panels + Interactive Tab Enhancement) */
     .ai-layout {
       display: grid;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 330px 1fr;
       gap: 24px;
       align-items: stretch;
     }
     .ai-nav {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .ai-nav-btn {
       text-align: left;
-      padding: 13px 16px;
-      border-radius: 13px;
+      padding: 11px 15px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: #fff;
       transition: all 0.16s;
@@ -736,9 +1160,9 @@
       background: linear-gradient(135deg, #f5f3ff, #eef2ff);
       box-shadow: 0 6px 18px -8px rgba(124, 58, 237, 0.35);
     }
-    .ai-nav-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
-    .ai-nav-sub { font-size: 12px; color: var(--ink-3); }
-    .ai-preview {
+    .ai-nav-title { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 1px; }
+    .ai-nav-sub { font-size: 11.8px; color: var(--ink-3); }
+    .ai-preview-shell {
       border-radius: 20px;
       background: #0f172a;
       color: #e2e8f0;
@@ -746,11 +1170,12 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 22px;
       box-shadow: var(--shadow-lg);
       position: relative;
       overflow: hidden;
     }
-    .ai-preview::before {
+    .ai-preview-shell::before {
       content: "";
       position: absolute;
       inset: -40% -20% auto auto;
@@ -760,6 +1185,16 @@
       background: radial-gradient(circle, rgba(124, 58, 237, 0.32), transparent 70%);
       pointer-events: none;
     }
+    .ai-panels {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    /* In JS-enabled browsers show only active panel; non-JS crawlers see all 8 panels! */
+    html.js-ready .ai-panel { display: none; }
+    html.js-ready .ai-panel.is-active { display: block; }
     .ai-preview-badge {
       display: inline-flex;
       align-items: center;
@@ -774,25 +1209,32 @@
       width: fit-content;
       margin-bottom: 14px;
     }
-    .ai-preview h3 { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 10px; }
-    .ai-preview p { font-size: 14.5px; color: #cbd5e1; margin-bottom: 20px; }
+    .ai-panel h3 { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .ai-panel p { font-size: 14.5px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.72; }
     .ai-mock-box {
       background: rgba(30, 41, 59, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 14px;
       padding: 18px;
       font-size: 13px;
-      line-height: 1.7;
+      line-height: 1.75;
       color: #f1f5f9;
     }
+    .ai-mock-box code {
+      background: rgba(124, 58, 237, 0.28);
+      color: #ddd6fe;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
     .ai-models-strip {
-      margin-top: 22px;
+      position: relative;
+      z-index: 1;
       padding-top: 16px;
       border-top: 1px solid rgba(148, 163, 184, 0.2);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       font-size: 12px;
       color: #94a3b8;
     }
@@ -831,7 +1273,7 @@
       margin-bottom: 12px;
     }
     .geo-card h3 { font-size: 16.5px; font-weight: 750; margin-bottom: 8px; }
-    .geo-card p { font-size: 13.8px; color: var(--ink-3); line-height: 1.65; }
+    .geo-card p { font-size: 13.8px; color: var(--ink-3); line-height: 1.68; }
     .geo-metrics {
       display: flex;
       flex-wrap: wrap;
@@ -846,6 +1288,39 @@
       background: #f1f5f9;
       color: var(--ink-2);
     }
+
+    /* Use Cases Grid inside GEO */
+    .usecase-title {
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      margin: 40px 0 20px;
+      color: var(--ink);
+    }
+    .usecase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+    .usecase-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+    .usecase-card h4 {
+      font-size: 15px;
+      font-weight: 750;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .usecase-card p {
+      font-size: 13.3px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+
     .geo-table-wrap {
       background: #fff;
       border: 1px solid var(--border);
@@ -881,31 +1356,6 @@
       color: var(--ink);
     }
     .geo-table tbody tr:last-child td { border-bottom: none; }
-    .geo-llms-note {
-      margin-top: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      border-radius: 14px;
-      background: #0f172a;
-      color: #cbd5e1;
-      font-size: 13px;
-    }
-    .geo-llms-note code {
-      background: rgba(255, 255, 255, 0.12);
-      color: #a5b4fc;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 12px;
-    }
-    .geo-llms-note a {
-      color: #a5b4fc;
-      font-weight: 600;
-      text-decoration: underline;
-    }
 
     /* Safety & Architecture */
     .safety-grid {
@@ -1000,9 +1450,9 @@
     .dl-card h3 { font-size: 16px; font-weight: 750; margin-bottom: 4px; }
     .dl-meta { font-size: 12.5px; color: var(--ink-3); }
 
-    /* FAQ */
+    /* Native Semantic FAQ (<details>/<summary>) */
     .faq-list {
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -1013,13 +1463,16 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
+      transition: border-color 0.18s ease;
+    }
+    .faq-item[open] {
+      border-color: #c7d2fe;
+      box-shadow: var(--shadow-sm);
     }
     .faq-q {
-      width: 100%;
-      background: none;
-      border: none;
+      list-style: none;
+      cursor: pointer;
       padding: 18px 22px;
-      text-align: left;
       font-size: 15px;
       font-weight: 700;
       color: var(--ink);
@@ -1028,16 +1481,21 @@
       align-items: center;
       gap: 16px;
     }
+    .faq-q::-webkit-details-marker { display: none; }
     .faq-a {
-      display: none;
       padding: 0 22px 18px;
       font-size: 14px;
       color: var(--ink-2);
-      line-height: 1.75;
+      line-height: 1.78;
     }
-    .faq-item.open .faq-a { display: block; }
-    .faq-plus { transition: transform 0.2s; font-size: 18px; color: var(--ink-3); }
-    .faq-item.open .faq-plus { transform: rotate(45deg); color: var(--primary); }
+    .faq-plus {
+      transition: transform 0.2s;
+      font-size: 20px;
+      line-height: 1;
+      color: var(--ink-3);
+      flex-shrink: 0;
+    }
+    .faq-item[open] .faq-plus { transform: rotate(45deg); color: var(--primary); }
 
     /* Bottom CTA */
     .cta-banner {
@@ -1051,7 +1509,7 @@
       overflow: hidden;
     }
     .cta-banner h2 { font-size: clamp(24px, 3.4vw, 36px); font-weight: 800; margin-bottom: 12px; }
-    .cta-banner p { font-size: 15.5px; color: #c7d2fe; max-width: 600px; margin: 0 auto 28px; }
+    .cta-banner p { font-size: 15.5px; color: #c7d2fe; max-width: 620px; margin: 0 auto 28px; }
     .cta-banner .btn-white {
       background: #fff;
       color: var(--ink);
@@ -1076,13 +1534,16 @@
       .demo-grid, .compare-grid, .ai-layout { grid-template-columns: 1fr; }
       .demo-left { border-right: none; border-bottom: 1px solid #e2e8f0; }
       .plat-grid, .dl-grid { grid-template-columns: repeat(2, 1fr); }
-      .safety-grid, .steps-grid, .geo-grid { grid-template-columns: 1fr; }
+      .facts-dl, .safety-grid, .steps-grid, .geo-grid, .usecase-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; }
+      .shot-card, .shot-card.featured { grid-column: span 1; }
     }
     @media (max-width: 580px) {
-      .plat-grid, .dl-grid { grid-template-columns: 1fr; }
+      .plat-grid, .dl-grid, .gallery-grid { grid-template-columns: 1fr; }
       .hero { padding: 48px 0 40px; }
-      section { padding: 60px 0; }
+      section { padding: 56px 0; }
       .demo-url { display: none; }
+      .tldr-card { padding: 20px; }
     }
   </style>
 </head>
@@ -1091,18 +1552,18 @@
   <!-- Sticky Navbar -->
   <header class="navbar">
     <div class="container nav-inner">
-      <a href="#" class="brand">
-        <span class="brand-icon">
+      <a href="#" class="brand" aria-label="Article Sync 首页">
+        <span class="brand-icon" aria-hidden="true">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         </span>
         <span>Article Sync</span>
       </a>
       <nav class="nav-links" aria-label="主导航">
-        <a href="#compare">痛点对比</a>
+        <a href="#tldr">一分钟速览</a>
+        <a href="#screenshots">实机界面</a>
         <a href="#platforms">16 大平台</a>
-        <a href="#ai">AI 辅助引擎</a>
+        <a href="#ai">8 合 1 AI</a>
         <a href="#seo-geo">SEO &amp; GEO</a>
-        <a href="#safety">安全防风控</a>
         <a href="#download">3 步上手</a>
       </nav>
       <div class="nav-actions">
@@ -1116,482 +1577,1016 @@
     </div>
   </header>
 
-  <!-- Hero + Interactive Demo -->
-  <div class="hero-ambient">
-    <section class="hero">
-      <div class="container">
-        <div class="hero-badge">
-          <span class="pulse-dot"></span>
-          v1.0.0 正式发布 · 免装 Node.js 绿色版 · 100% 本地开源
-        </div>
-        <h1>
-          写好一篇，<span class="gradient-text">一键安全分发</span><br />
-          16 大主流内容平台
-        </h1>
-        <p class="hero-sub">
-          专为大模型时代创作者打造的本地聚合分发工作台。直接粘贴 ChatGPT / Claude / DeepSeek 生成的 Markdown，自动清洗套话、按各平台规则配齐分类与标签，<strong>草稿优先、风控兜底</strong>，告别机械复制粘贴。
-        </p>
+  <main>
+    <!-- Hero + Interactive Demo -->
+    <div class="hero-ambient">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="container">
+          <div class="hero-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            v1.0.0 正式发布 · 免装 Node.js 绿色版 · 100% 本地 MIT 开源
+          </div>
+          <h1 id="hero-heading">
+            写好一篇，<span class="gradient-text">一键安全分发</span><br />
+            16 大主流内容平台
+          </h1>
+          <p class="hero-sub">
+            专为大模型时代创作者打造的本地多平台内容聚合分发工作台。直接粘贴 ChatGPT / Claude / DeepSeek 生成的 Markdown，自动清洗套话、按各平台规则配齐分类与标签，<strong>草稿优先、风控兜底</strong>，系统放大文章的传统搜索 SEO 收录与 AI 搜索 GEO 引用率。
+          </p>
 
-        <div class="hero-ctas">
-          <a id="heroPrimaryDownload" href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span id="heroDownloadLabel">免费下载免环境绿色版 (v1.0.0)</span>
-          </a>
-          <a href="#download" class="btn btn-outline btn-lg">
-            查看全平台下载 &amp; 3 步上手
-          </a>
-        </div>
+          <div class="hero-ctas">
+            <a id="heroPrimaryDownload" href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="heroDownloadLabel">免费下载免环境绿色版 (v1.0.0)</span>
+            </a>
+            <a href="#download" class="btn btn-outline btn-lg">
+              查看全平台下载 &amp; 3 步上手
+            </a>
+          </div>
 
-        <div class="hero-trust">
-          <span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
-            零代码双击启动
-          </span>
-          <span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
-            数据全存本地 SQLite
-          </span>
-          <span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
-            不上传任何账号密码
-          </span>
-          <span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
-            遇风控自动降级存草稿
-          </span>
-        </div>
+          <div class="hero-trust">
+            <span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              零代码双击启动
+            </span>
+            <span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              数据全存本地 SQLite
+            </span>
+            <span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              不上传任何账号密码
+            </span>
+            <span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              遇风控自动降级存草稿
+            </span>
+          </div>
 
-        <!-- Interactive Mini Workbench Demo -->
-        <div class="demo-shell">
-          <div class="demo-window">
-            <div class="demo-topbar">
-              <div class="win-dots">
-                <i style="background:#fb7185"></i>
-                <i style="background:#fbbf24"></i>
-                <i style="background:#34d399"></i>
-              </div>
-              <div class="demo-url">http://127.0.0.1:3456 · Article Sync 本地工作台</div>
-              <div class="demo-status">
-                <span class="pulse-dot" style="width:6px;height:6px;box-shadow:none"></span>
-                Chrome 桥接在线
-              </div>
-            </div>
-
-            <div class="demo-grid">
-              <div class="demo-left">
-                <div class="demo-title-input" id="demoTitle">
-                  2026 个人内容创作者效率指南：用本地工作流实现 16 平台零风控同步
+          <!-- Interactive Mini Workbench Demo (Pre-rendered Static HTML) -->
+          <div class="demo-shell" aria-label="交互式本地工作台体验区">
+            <div class="demo-window">
+              <div class="demo-topbar">
+                <div class="win-dots" aria-hidden="true">
+                  <i style="background:#fb7185"></i>
+                  <i style="background:#fbbf24"></i>
+                  <i style="background:#34d399"></i>
                 </div>
-                <div class="demo-ai-bar">
-                  <span class="demo-ai-label">✨ AI 助手：</span>
-                  <button type="button" class="demo-chip-btn active" data-demo-mode="clean">去 AI 味已开启</button>
-                  <button type="button" class="demo-chip-btn" data-demo-mode="summary">AI 生成摘要</button>
-                  <button type="button" class="demo-chip-btn" data-demo-mode="risk">风控自检 (0 隐患)</button>
-                  <button type="button" class="demo-chip-btn" data-demo-mode="prompts">生图提示词 (5 比例)</button>
+                <div class="demo-url">http://127.0.0.1:3456 · Article Sync 本地工作台</div>
+                <div class="demo-status">
+                  <span class="pulse-dot" style="width:6px;height:6px;box-shadow:none" aria-hidden="true"></span>
+                  Chrome 桥接在线
                 </div>
-                <div class="demo-editor" id="demoEditor">## 为什么我不建议手动逐个平台粘贴？
+              </div>
+
+              <div class="demo-grid">
+                <div class="demo-left">
+                  <div class="demo-title-input" id="demoTitle">
+                    2026 个人内容创作者效率指南：用本地工作流实现 16 平台零风控同步
+                  </div>
+                  <div class="demo-ai-bar">
+                    <span class="demo-ai-label">✨ AI 助手：</span>
+                    <button type="button" class="demo-chip-btn active" data-demo-mode="clean">去 AI 味已开启</button>
+                    <button type="button" class="demo-chip-btn" data-demo-mode="summary">AI 生成摘要</button>
+                    <button type="button" class="demo-chip-btn" data-demo-mode="risk">风控自检 (0 隐患)</button>
+                    <button type="button" class="demo-chip-btn" data-demo-mode="prompts">生图提示词 (5 比例)</button>
+                  </div>
+                  <div class="demo-editor" id="demoEditor">## 为什么我不建议手动逐个平台粘贴？
 
 过去每次用大模型写完一篇技术文章，光是在微信公众号、知乎、掘金、CSDN、小红书、B站之间反复调排版、传图片、选分类就要折腾 40 分钟。
 
 - **痛点 1**：图片防盗链导致搬运后全裂图
 - **痛点 2**：每个平台的标题字数、摘要和必填标签各不相同
 - **痛点 3**：大模型开场白和“总而言之”太明显，容易被限流</div>
-                <div class="demo-summary">
-                  <div class="demo-summary-head">
-                    <span>文章摘要（适配公众号 / 掘金 / CSDN / B站）</span>
-                    <span style="color:#059669" id="demoSummaryLen">74 字 · 符合掘金直发要求</span>
-                  </div>
-                  <div id="demoSummaryText">拆解大模型时代多平台发文的三大低效陷阱，分享如何用本地聚合工作台自动清洗排版、防盗链转存图片，并以草稿优先机制安全分发至 16 个主流平台。</div>
-                </div>
-              </div>
-
-              <div class="demo-right">
-                <div>
-                  <div class="demo-right-title">
-                    <span>选择目标平台（点击可自由勾选体验）</span>
-                    <span style="font-size:11px;color:#4f46e5" id="demoSelectedCount">已选 6 个</span>
-                  </div>
-                  <div class="demo-platforms" id="demoPlatforms"></div>
-                </div>
-
-                <div class="demo-sync-log" id="demoSyncLog">
-                  <div style="font-size:12px;color:#64748b;padding:24px 0;text-align:center">
-                    点击下方「体验模拟同步」查看实时安全分发效果 →
+                  <div class="demo-summary">
+                    <div class="demo-summary-head">
+                      <span>文章摘要（适配公众号 / 掘金 / CSDN / B站）</span>
+                      <span style="color:#059669" id="demoSummaryLen">74 字 · 符合掘金直发要求</span>
+                    </div>
+                    <div id="demoSummaryText">拆解大模型时代多平台发文的三大低效陷阱，分享如何用本地聚合工作台自动清洗排版、防盗链转存图片，并以草稿优先机制安全分发至 16 个主流平台。</div>
                   </div>
                 </div>
 
-                <div class="demo-footer">
-                  <span class="demo-footer-note">低并发防风控 · 失败互不影响</span>
-                  <button type="button" id="demoSyncBtn" class="btn btn-primary" style="padding:8px 16px;font-size:12.5px">
-                    体验模拟同步
-                  </button>
+                <div class="demo-right">
+                  <div>
+                    <div class="demo-right-title">
+                      <span>选择目标平台（点击可自由勾选体验）</span>
+                      <span style="font-size:11px;color:#4f46e5" id="demoSelectedCount">已选 6 个</span>
+                    </div>
+                    <div class="demo-platforms" id="demoPlatforms">
+                      <button type="button" class="demo-plat-pill selected" data-pid="weixin"><span class="plat-dot" style="background:#07C160"></span><span>微信公众号</span></button>
+                      <button type="button" class="demo-plat-pill selected" data-pid="zhihu"><span class="plat-dot" style="background:#0066FF"></span><span>知乎专栏</span></button>
+                      <button type="button" class="demo-plat-pill selected" data-pid="juejin"><span class="plat-dot" style="background:#1E80FF"></span><span>稀土掘金</span></button>
+                      <button type="button" class="demo-plat-pill selected" data-pid="csdn"><span class="plat-dot" style="background:#FC5531"></span><span>CSDN 博客</span></button>
+                      <button type="button" class="demo-plat-pill selected" data-pid="xiaohongshu"><span class="plat-dot" style="background:#FF2442"></span><span>小红书图文</span></button>
+                      <button type="button" class="demo-plat-pill selected" data-pid="bilibili"><span class="plat-dot" style="background:#FB7299"></span><span>B站专栏</span></button>
+                      <button type="button" class="demo-plat-pill" data-pid="toutiao"><span class="plat-dot" style="background:#F85959"></span><span>今日头条</span></button>
+                      <button type="button" class="demo-plat-pill" data-pid="douyin_note"><span class="plat-dot" style="background:#111827"></span><span>抖音图文</span></button>
+                      <button type="button" class="demo-plat-pill" data-pid="cnblogs"><span class="plat-dot" style="background:#2B6CB0"></span><span>博客园</span></button>
+                    </div>
+                  </div>
+
+                  <div class="demo-sync-log" id="demoSyncLog">
+                    <div style="font-size:12px;color:#64748b;padding:24px 0;text-align:center">
+                      点击下方「体验模拟同步」查看实时安全分发效果 →
+                    </div>
+                  </div>
+
+                  <div class="demo-footer">
+                    <span class="demo-footer-note">API 最大并发 2 · 高风控 4 平台真实页面串行填充</span>
+                    <button type="button" id="demoSyncBtn" class="btn btn-primary" style="padding:8px 16px;font-size:12.5px">
+                      体验模拟同步
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </section>
+    </div>
+
+    <!-- GEO Answer-First TL;DR Authority Facts Capsule -->
+    <section id="tldr" class="tldr-section" aria-labelledby="tldr-heading">
+      <div class="container">
+        <article class="tldr-card">
+          <div class="tldr-top">
+            <span class="tldr-label" id="tldr-heading">📌 TL;DR · Article Sync 核心事实速览</span>
+            <div class="tldr-meta">
+              <span>版本：<strong>v1.0.0</strong></span>
+              <span>更新于：<time datetime="2026-12-14">2026-12-14</time></span>
+              <span>AI 检索可读：<a href="./llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a href="./llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a></span>
+            </div>
+          </div>
+          <p class="geo-tldr-def">
+            <strong>Article Sync</strong> 是一款 MIT 协议开源、100% 本地运行的个人多平台内容聚合分发工作台。它采用「本地 Web 管理后台（<code>http://127.0.0.1:3456</code>）+ 极简 Chrome/Edge MV3 桥接扩展」架构，帮助创作者将 Markdown 与大模型文章自动清洗、AI 润色并按各平台分类标签规则安全同步至国内 16 大主流图文与技术平台，零账号上传、零云端中转、免装 Node.js 双击即用。
+          </p>
+          <dl class="facts-dl">
+            <div class="fact-item">
+              <dt>兼容平台（16 个国内主流源）</dt>
+              <dd>12 个官方草稿 API 平台 + 4 个高风控平台（小红书/抖音图文/抖音长文/头条）Chrome 真实页面安全填充</dd>
+            </div>
+            <div class="fact-item">
+              <dt>风控与发布安全机制</dt>
+              <dd>默认全部优先存草稿；API 并发上限 2；掘金/CSDN/博客园支持直发且遇拦截自动降级兜底草稿</dd>
+            </div>
+            <div class="fact-item">
+              <dt>AI 创作与模型生态</dt>
+              <dd>内置 8 合 1 AI 助手 + 14 项国产/国际/本地网关预设（DeepSeek/通义/豆包/Magpie/Ollama），无 Key 可复制提示词</dd>
+            </div>
+            <div class="fact-item">
+              <dt>数据存储与防裂图方案</dt>
+              <dd>Node 原生 <code>node:sqlite</code> 本地存储（WAL），图片 SHA-256 哈希去重缓存 + 二次同步自动原地更新草稿</dd>
+            </div>
+            <div class="fact-item">
+              <dt>运行系统与部署门槛</dt>
+              <dd>提供 macOS（Apple Silicon / Intel）与 Windows 64 位免环境绿色版，无需安装 Node.js 或敲命令</dd>
+            </div>
+            <div class="fact-item">
+              <dt>开源协议与使用费用</dt>
+              <dd>MIT License 完全开源、永久免费；支持导出本地 Markdown + 图片 ZIP 归档，数据完全归属创作者</dd>
+            </div>
+          </dl>
+        </article>
       </div>
     </section>
-  </div>
 
-  <!-- Pain Points vs Solution -->
-  <section id="compare">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">告别低效与焦虑</span>
-        <h2>把 40 分钟机械粘贴，压缩成 10 秒优雅分发</h2>
-        <p>我们同样重度使用大模型写作，把每一个亲手踩过的分发坑，都做成了开箱即用的工具。</p>
+    <!-- Real Product Screenshots Gallery -->
+    <section id="screenshots" class="gallery-section" aria-labelledby="screenshots-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">实机界面预览</span>
+          <h2 id="screenshots-heading">告别局促的浏览器小弹窗，在完整本地工作台优雅创作与分发</h2>
+          <p>以下均为 Article Sync v1.0.0 真实运行截图（2160×1350 高清），点击任意图片可全屏放大查看细节。</p>
+        </div>
+
+        <div class="gallery-grid" id="shotGallery">
+          <figure class="shot-card featured">
+            <button type="button" class="shot-img-btn" data-shot-index="0" aria-label="放大查看：创作与分发工作台实机截图">
+              <img src="./screenshots/workbench.png" alt="Article Sync 创作与分发工作台实机界面：左侧文章库搜索、中间 Markdown 清洗编辑与摘要更新、右侧 16 平台分类标签配置" width="2160" height="1350" loading="lazy" />
+              <span class="shot-zoom-hint">点击放大 ⤢</span>
+            </button>
+            <figcaption>
+              <div class="shot-title">1. 创作与分发工作台</div>
+              <p class="shot-desc">粘贴 Markdown 自动提取 H1 标题清洗套话，一键生成 16:9 封面、更新摘要，逐平台明确配置分类、标签与专属标题后安全同步。</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card featured">
+            <button type="button" class="shot-img-btn" data-shot-index="1" aria-label="放大查看：8 合 1 AI 创作与多端分发助手实机截图">
+              <img src="./screenshots/ai-assistant.png" alt="Article Sync 8 合 1 AI 创作助手抽屉界面：包含一键多端适配、AI 摘要、去 AI 味、爆款标题、风控自检、排版增强、3:4 卡片图与生图提示词" width="2160" height="1350" loading="lazy" />
+              <span class="shot-zoom-hint">点击放大 ⤢</span>
+            </button>
+            <figcaption>
+              <div class="shot-title">2. 8 合 1 AI 创作与多端分发助手</div>
+              <p class="shot-desc">集齐一键多端适配、3 风格 AI 摘要、爆款标题、去 AI 味润色、风控合规自检、TL;DR 排版增强、3:4 知识卡片与 5 比例生图提示词。</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-img-btn" data-shot-index="2" aria-label="放大查看：16 平台分发矩阵实机截图">
+              <img src="./screenshots/matrix.png" alt="Article Sync 多平台分发矩阵视图：左右固定文章标题与操作列，横向滚动查看 16 大平台草稿与发布状态，支持搜索与分页" width="2160" height="1350" loading="lazy" />
+              <span class="shot-zoom-hint">点击放大 ⤢</span>
+            </button>
+            <figcaption>
+              <div class="shot-title">3. 16 平台全网分发矩阵</div>
+              <p class="shot-desc">左右固定标题与操作列、中间 16 平台单行横向流畅滚动，支持搜索与分页，一眼掌握全网草稿/发布/失败状态。</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-img-btn" data-shot-index="3" aria-label="放大查看：平台账号与默认规则管理实机截图">
+              <img src="./screenshots/platforms.png" alt="Article Sync 平台账号与默认规则界面：集中检测 16 大平台浏览器登录态、默认草稿策略与各平台专属文末声明模板" width="2160" height="1350" loading="lazy" />
+              <span class="shot-zoom-hint">点击放大 ⤢</span>
+            </button>
+            <figcaption>
+              <div class="shot-title">4. 平台账号与默认安全规则</div>
+              <p class="shot-desc">实时检测 16 平台登录态，按平台预设默认分类、标签、发布模式与隔离追加的文末原创声明。</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-img-btn" data-shot-index="4" aria-label="放大查看：桥接扩展与国产大模型配置实机截图">
+              <img src="./screenshots/settings.png" alt="Article Sync 桥接与大模型配置界面：支持 Edge/Chrome 商店及离线扩展加载、14 项国产与本地网关预设、一键拉取模型与连通性测速" width="2160" height="1350" loading="lazy" />
+              <span class="shot-zoom-hint">点击放大 ⤢</span>
+            </button>
+            <figcaption>
+              <div class="shot-title">5. 桥接安装与 14 项模型网关配置</div>
+              <p class="shot-desc">支持商店/离线双模式桥接安装，内置国产大模型、Magpie/Ollama 本地网关预设，一键拉取模型列表与实时测速。</p>
+            </figcaption>
+          </figure>
+        </div>
       </div>
+    </section>
 
-      <div class="compare-grid">
-        <div class="compare-card">
-          <div class="compare-title">
-            <span class="compare-icon icon-bad">✕</span>
-            <span>传统多平台手动发文的痛苦</span>
+    <!-- Pain Points vs Solution -->
+    <section id="compare" aria-labelledby="compare-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">告别低效与焦虑</span>
+          <h2 id="compare-heading">把 40 分钟机械粘贴，压缩成 10 秒优雅分发</h2>
+          <p>我们同样重度使用大模型写作，把每一个亲手踩过的多平台分发坑，都做成了开箱即用的工具。</p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card">
+            <h3 class="compare-title">
+              <span class="compare-icon icon-bad" aria-hidden="true">✕</span>
+              <span>传统多平台手动发文的痛苦</span>
+            </h3>
+            <ul class="compare-list">
+              <li><span class="compare-icon icon-bad" aria-hidden="true">✕</span><span>一篇好文章要在 10+ 个后台反复粘贴，改标题、调缩进、删双一级标题，耗尽创作热情</span></li>
+              <li><span class="compare-icon icon-bad" aria-hidden="true">✕</span><span>外链图片和截图换个平台就裂图，还得一张张重新本地保存、再手动上传</span></li>
+              <li><span class="compare-icon icon-bad" aria-hidden="true">✕</span><span>每个平台规则各异：掘金要求 50~100 字摘要 + 必填分类，小红书限 20 字且必须配竖图</span></li>
+              <li><span class="compare-icon icon-bad" aria-hidden="true">✕</span><span>直接粘贴大模型原文充斥着“总而言之 / 值得注意的是”，还没查引流词就贸然发布易限流</span></li>
+              <li><span class="compare-icon icon-bad" aria-hidden="true">✕</span><span>历史发过哪些平台、草稿链接在哪全靠脑子记，复盘与补发极其混乱</span></li>
+            </ul>
+          </article>
+
+          <article class="compare-card after">
+            <h3 class="compare-title">
+              <span class="compare-icon icon-good" aria-hidden="true">✓</span>
+              <span>使用 Article Sync 之后</span>
+            </h3>
+            <ul class="compare-list">
+              <li><span class="compare-icon icon-good" aria-hidden="true">✓</span><span><strong>粘贴即清洗</strong>：自动提取唯一 H1 标题、剔除大模型套话、标准化代码块语言，每 2 秒防抖自动保存</span></li>
+              <li><span class="compare-icon icon-good" aria-hidden="true">✓</span><span><strong>图片全托管</strong>：支持 Cmd+V 粘图与网页 URL 剪藏，内置防盗链转存并按 SHA-256 哈希去重上传到各平台图床</span></li>
+              <li><span class="compare-icon icon-good" aria-hidden="true">✓</span><span><strong>规则引擎明明白白</strong>：16 平台分类/标签/字数上限实时可见，拉不到接口也提供清晰备选项与人工确认清单</span></li>
+              <li><span class="compare-icon icon-good" aria-hidden="true">✓</span><span><strong>8 合 1 AI 助手护航</strong>：去 AI 味、爆款标题、AI 摘要、风控自检、TL;DR 排版增强、3:4 卡片图与 5 比例生图词一站搞定</span></li>
+              <li><span class="compare-icon icon-good" aria-hidden="true">✓</span><span><strong>分发矩阵全局掌控</strong>：哪篇文章在哪个平台已发布、存草稿或失败，一表看清、一键依次打开草稿页或仅重试失败项</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16 Platforms Matrix (100% Static SSR HTML for Non-JS LLM Crawlers) -->
+    <section id="platforms" class="plat-section" aria-labelledby="platforms-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">全渠道覆盖 · 12 API + 4 页面安全填充</span>
+          <h2 id="platforms-heading">原生兼容国内 16 大主流图文与技术平台</h2>
+          <p>每个平台独立适配器，精准匹配 Markdown、富文本 HTML 或 3:4 知识卡片图文，同步前自动校验标题上限与必填项。</p>
+        </div>
+
+        <div class="filter-tabs" id="platFilterTabs" role="group" aria-label="按平台类型筛选">
+          <button type="button" class="filter-tab active" data-group="all" aria-pressed="true">全部 16 平台</button>
+          <button type="button" class="filter-tab" data-group="media" aria-pressed="false">主流自媒体 (8)</button>
+          <button type="button" class="filter-tab" data-group="card" aria-pressed="false">图文卡片 (2)</button>
+          <button type="button" class="filter-tab" data-group="tech" aria-pressed="false">技术社区 (6)</button>
+        </div>
+
+        <div class="plat-grid" id="platGrid">
+          <!-- 主流自媒体 (8) -->
+          <article class="plat-card" data-group="media">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#07C160;width:10px;height:10px" aria-hidden="true"></span>微信公众号</h3>
+                <span class="plat-fmt">富文本 HTML</span>
+              </div>
+              <p class="plat-desc">自动转存正文图片到微信素材库，内联排版样式与去外链，保存至公众号草稿箱，支持封面、作者署名与留言开关。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip">官方草稿 API</span>
+              <span class="spec-chip">标题 ≤64 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="media">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#0066FF;width:10px;height:10px" aria-hidden="true"></span>知乎专栏</h3>
+                <span class="plat-fmt">Draft.js HTML</span>
+              </div>
+              <p class="plat-desc">适配知乎 Draft.js 表格、代码块与 LaTeX 公式，上传图片至知乎图床，支持实时拉取个人专栏与在线搜索话题词。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip">官方草稿 API</span>
+              <span class="spec-chip">标题 ≤100 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="media">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#F85959;width:10px;height:10px" aria-hidden="true"></span>今日头条</h3>
+                <span class="plat-fmt">富文本 HTML</span>
+              </div>
+              <p class="plat-desc">绝不逆向字节签名接口，通过 Chrome 真实页面自动填充头条号标题与正文并存草稿，内置 ≤30 字标题校验规避风控。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip safe-page">真实页面安全填充</span>
+              <span class="spec-chip">标题 ≤30 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="media">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#2932E1;width:10px;height:10px" aria-hidden="true"></span>百度百家号</h3>
+                <span class="plat-fmt">富文本 HTML</span>
+              </div>
+              <p class="plat-desc">自动转存正文图片到百度图床，保存至百家号草稿箱，支持内容分类选择、原创标记、封面与摘要同步。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip">官方草稿 API</span>
+              <span class="spec-chip">标题 ≤64 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="media">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#E6162D;width:10px;height:10px" aria-hidden="true"></span>微博头条文章</h3>
+                <span class="plat-fmt">富文本 HTML</span>
+              </div>
+              <p class="plat-desc">通过微博官方 v5 草稿接口同步长文排版，自动直传微博图床，支持导语摘要、封面图与关注阅读开关。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip">官方 v5 草稿 API</span>
+              <span class="spec-chip">标题 ≤64 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="media">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#FB7299;width:10px;height:10px" aria-hidden="true"></span>哔哩哔哩专栏</h3>
+                <span class="plat-fmt">富文本 HTML</span>
+              </div>
+              <p class="plat-desc">实时拉取 B 站官方专栏分区（tid），支持标签绑定、自动去外链与 hdslb 官方图床上传，稳妥保存草稿。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip">官方草稿 API</span>
+              <span class="spec-chip">标题 ≤40 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="media">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#1F2937;width:10px;height:10px" aria-hidden="true"></span>抖音长文</h3>
+                <span class="plat-fmt">富文本 HTML</span>
+              </div>
+              <p class="plat-desc">绕开抖音签名风控，在 Chrome 真实创作者页面自动填充长文标题、正文、封面与 #话题，安全保存草稿。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip safe-page">真实页面安全填充</span>
+              <span class="spec-chip">标题 ≤30 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="media">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#EA6F5A;width:10px;height:10px" aria-hidden="true"></span>简书</h3>
+                <span class="plat-fmt">原生 Markdown</span>
+              </div>
+              <p class="plat-desc">实时拉取个人文集（Notebook），完整保留原生 Markdown 语法并自动转存七牛官方图床，一键写入草稿。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip">官方 Markdown API</span>
+              <span class="spec-chip">标题 ≤80 字</span>
+            </div>
+          </article>
+
+          <!-- 图文卡片 (2) -->
+          <article class="plat-card" data-group="card">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#FF2442;width:10px;height:10px" aria-hidden="true"></span>小红书图文</h3>
+                <span class="plat-fmt">3:4 知识卡片</span>
+              </div>
+              <p class="plat-desc">本地一键生成 3:4 竖版知识卡片（1080×1440）+ ≤1000 字去符号口语文案与 #话题，真实页面上传配图存草稿。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip safe-page">真实页面安全填充</span>
+              <span class="spec-chip">标题 ≤20 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="card">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#111827;width:10px;height:10px" aria-hidden="true"></span>抖音图文</h3>
+                <span class="plat-fmt">3:4 知识卡片</span>
+              </div>
+              <p class="plat-desc">复用 3:4 高清知识卡片图与精炼短文案，在抖音图文发布页自动上传图片、填充文案与 #话题并安全保存草稿。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip safe-page">真实页面安全填充</span>
+              <span class="spec-chip">标题 ≤30 字</span>
+            </div>
+          </article>
+
+          <!-- 技术社区 (6) -->
+          <article class="plat-card" data-group="tech">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#1E80FF;width:10px;height:10px" aria-hidden="true"></span>稀土掘金</h3>
+                <span class="plat-fmt">原生 Markdown</span>
+              </div>
+              <p class="plat-desc">实时拉取官方分类、在线搜索掘金标签 ID、50~100 字摘要校验与 ImageX 图床上传；支持直发并在遇阻时兜底存草稿。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip direct-ok">草稿 / 直发兜底</span>
+              <span class="spec-chip">标题 ≤80 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="tech">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#FC5531;width:10px;height:10px" aria-hidden="true"></span>CSDN 博客</h3>
+                <span class="plat-fmt">原生 Markdown</span>
+              </div>
+              <p class="plat-desc">完整 HMAC 签名与 OBS 图床上传，支持原创/转载声明、可见范围、个人专栏与标签同步，直发失败自动降级草稿。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip direct-ok">草稿 / 直发兜底</span>
+              <span class="spec-chip">标题 ≤100 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="tech">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#2B6CB0;width:10px;height:10px" aria-hidden="true"></span>博客园</h3>
+                <span class="plat-fmt">原生 Markdown</span>
+              </div>
+              <p class="plat-desc">自动处理 XSRF-TOKEN 与博客园图床转存，支持随笔/文章切换、投稿首页、标签同步，以及草稿/直发降级兜底。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip direct-ok">草稿 / 直发兜底</span>
+              <span class="spec-chip">标题 ≤120 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="tech">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#E60012;width:10px;height:10px" aria-hidden="true"></span>51CTO 博客</h3>
+                <span class="plat-fmt">原生 Markdown</span>
+              </div>
+              <p class="plat-desc">支持一级技术分类、原创/转载类型、标签同步与腾讯云 COS 图床直传，完整保留技术代码块存入草稿箱。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip">官方 Markdown API</span>
+              <span class="spec-chip">标题 ≤80 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="tech">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#009A61;width:10px;height:10px" aria-hidden="true"></span>思否 SegmentFault</h3>
+                <span class="plat-fmt">原生 Markdown</span>
+              </div>
+              <p class="plat-desc">自动处理 sessionToken 校验与思否官方图床上传，支持技术标签匹配并稳妥保存为原生 Markdown 草稿。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip">官方 Markdown API</span>
+              <span class="spec-chip">标题 ≤80 字</span>
+            </div>
+          </article>
+
+          <article class="plat-card" data-group="tech">
+            <div>
+              <div class="plat-card-head">
+                <h3 class="plat-name"><span class="plat-dot" style="background:#21B351;width:10px;height:10px" aria-hidden="true"></span>开源中国 OSChina</h3>
+                <span class="plat-fmt">原生 Markdown</span>
+              </div>
+              <p class="plat-desc">内置开源中国系统分类选择与官方图床转存，完整保留原生 Markdown 技术文章并保存至个人草稿箱。</p>
+            </div>
+            <div class="plat-spec-bar">
+              <span class="spec-chip">官方 Markdown API</span>
+              <span class="spec-chip">标题 ≤100 字</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-in-1 AI Creator Suite (100% Static SSR HTML for all 8 tools) -->
+    <section id="ai" aria-labelledby="ai-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">8 合 1 AI 创作与 GEO 增强引擎</span>
+          <h2 id="ai-heading">不止是搬运，更是懂 16 平台规则与搜索结构的 AI 主编</h2>
+          <p>内置 14 项国产大模型、国际模型与本地网关一键预设；即使未配置 API Key，8 项工具均支持一键复制结构化提示词，贴回网页版大模型结果即可自动解析应用。</p>
+        </div>
+
+        <div class="ai-layout">
+          <div class="ai-nav" id="aiNav" role="tablist" aria-label="8 合 1 AI 助手功能列表">
+            <button type="button" class="ai-nav-btn active" role="tab" aria-selected="true" aria-controls="panel-adapt" id="tab-adapt" data-aid="adapt">
+              <div class="ai-nav-title">1. 一键多端适配</div>
+              <div class="ai-nav-sub">摘要 · 标签 · 掘金/B站分类 · 小红书改写</div>
+            </button>
+            <button type="button" class="ai-nav-btn" role="tab" aria-selected="false" aria-controls="panel-summary" id="tab-summary" data-aid="summary">
+              <div class="ai-nav-title">2. AI 摘要生成 &amp; 一键更新</div>
+              <div class="ai-nav-sub">60~95 字高密度提炼 · 3 风格候选切换</div>
+            </button>
+            <button type="button" class="ai-nav-btn" role="tab" aria-selected="false" aria-controls="panel-titles" id="tab-titles" data-aid="titles">
+              <div class="ai-nav-title">3. 爆款标题实验室</div>
+              <div class="ai-nav-sub">5 套平台差异化标题 · 设为总标题或覆写</div>
+            </button>
+            <button type="button" class="ai-nav-btn" role="tab" aria-selected="false" aria-controls="panel-deai" id="tab-deai" data-aid="deai">
+              <div class="ai-nav-title">4. 去 AI 味深度润色</div>
+              <div class="ai-nav-sub">剔除大模型腔 · 支持 24,000 字与一键撤销</div>
+            </button>
+            <button type="button" class="ai-nav-btn" role="tab" aria-selected="false" aria-controls="panel-risk" id="tab-risk" data-aid="risk">
+              <div class="ai-nav-title">5. 发布前风控合规自检</div>
+              <div class="ai-nav-sub">排查引流词 / 极限词 · 一键全部安全替换</div>
+            </button>
+            <button type="button" class="ai-nav-btn" role="tab" aria-selected="false" aria-controls="panel-structure" id="tab-structure" data-aid="structure">
+              <div class="ai-nav-title">6. 排版结构增强（SEO &amp; GEO）</div>
+              <div class="ai-nav-sub">自动补齐 TL;DR 导读 · H2/H3 语义骨架</div>
+            </button>
+            <button type="button" class="ai-nav-btn" role="tab" aria-selected="false" aria-controls="panel-cards" id="tab-cards" data-aid="cards">
+              <div class="ai-nav-title">7. 小红书 / 抖音 3:4 卡片图</div>
+              <div class="ai-nav-sub">长文精炼 4~6 页 · 本地渲染 1080×1440 PNG</div>
+            </button>
+            <button type="button" class="ai-nav-btn" role="tab" aria-selected="false" aria-controls="panel-prompts" id="tab-prompts" data-aid="prompts">
+              <div class="ai-nav-title">8. 多平台生图提示词</div>
+              <div class="ai-nav-sub">5 大标准比例 · 免 AI 极速 &amp; AI 深度定制</div>
+            </button>
           </div>
-          <ul class="compare-list">
-            <li><span class="compare-icon icon-bad">✕</span><span>一篇好文章要在 10+ 个后台反复粘贴，改标题、调缩进、删双一级标题，耗尽创作热情</span></li>
-            <li><span class="compare-icon icon-bad">✕</span><span>外链图片和截图换个平台就裂图，还得一张张重新本地保存、再手动上传</span></li>
-            <li><span class="compare-icon icon-bad">✕</span><span>每个平台规则各异：掘金要求 50~100 字摘要 + 必填分类，小红书限 20 字且必须配竖图</span></li>
-            <li><span class="compare-icon icon-bad">✕</span><span>直接粘贴大模型原文充斥着“总而言之 / 值得注意的是”，还没查引流词就贸然发布易限流</span></li>
-            <li><span class="compare-icon icon-bad">✕</span><span>历史发过哪些平台、草稿链接在哪全靠脑子记，复盘与补发极其混乱</span></li>
-          </ul>
-        </div>
 
-        <div class="compare-card after">
-          <div class="compare-title">
-            <span class="compare-icon icon-good">✓</span>
-            <span>使用 Article Sync 之后</span>
+          <div class="ai-preview-shell">
+            <div class="ai-panels" id="aiPanels">
+              <article class="ai-panel is-active" id="panel-adapt" role="tabpanel" aria-labelledby="tab-adapt">
+                <span class="ai-preview-badge">✨ 1 / 8 · 效率核心</span>
+                <h3>一键多端适配</h3>
+                <p>单次调用模型，一次性生成符合掘金/CSDN 规范的 60~95 字通用摘要、3~5 个推荐标签、掘金与 B 站精准分类、知乎话题词，以及去 Markdown 符号的小红书/抖音口语文案。</p>
+                <div class="ai-mock-box">
+                  <strong>一键采纳结果预览：</strong><br />
+                  • 通用摘要：78 字（自动填入摘要框，兼顾 SEO meta 与掘金直发校验）<br />
+                  • 掘金分类：人工智能 · B站分区：科技 → 计算机技术<br />
+                  • 小红书短标题（≤20 字）：写一篇发 16 个平台！告别复制粘贴<br />
+                  • 推荐标签：<code>#AI工作流</code> <code>#效率工具</code> <code>#内容创作</code>
+                </div>
+              </article>
+
+              <article class="ai-panel" id="panel-summary" role="tabpanel" aria-labelledby="tab-summary">
+                <span class="ai-preview-badge">✨ 2 / 8 · 高频刚需</span>
+                <h3>AI 摘要生成 &amp; 一键更新</h3>
+                <p>正文改动后点击「更新摘要」即可免 AI 重提，或调用大模型提炼 60~95 字高信息密度摘要，同步输出「精炼干货 / 导读吸睛 / 简明速览」3 套候选风格一键切换。</p>
+                <div class="ai-mock-box">
+                  <strong>AI 3 套风格候选（一键切换）：</strong><br />
+                  1. <strong>精炼干货（掘金/CSDN · 72 字）</strong>：直击核心方法与收益，方便技术搜索与大模型摘要抓取。<br />
+                  2. <strong>导读吸睛（公众号/知乎 · 68 字）</strong>：痛点切入提升打开率，兼容微信分享卡片描述。<br />
+                  3. <strong>简明速览（B站/微博 · 59 字）</strong>：轻快口语化，一眼看清全文重点。
+                </div>
+              </article>
+
+              <article class="ai-panel" id="panel-titles" role="tabpanel" aria-labelledby="tab-titles">
+                <span class="ai-preview-badge">✨ 3 / 8 · 差异化抗重</span>
+                <h3>爆款标题实验室</h3>
+                <p>避免 16 个平台使用完全相同的标题导致搜索折叠：一次按掘金实战风、知乎问答风、B 站干货风、小红书 ≤20 字吸睛风与极简专业风生成 5 套标题，可一键设为总标题或单平台专属覆写标题。</p>
+                <div class="ai-mock-box">
+                  <strong>5 套平台差异化标题候选：</strong><br />
+                  • <strong>掘金 / CSDN</strong>：《本地开源实战：用 Node.js + Chrome MV3 桥接实现 16 平台安全分发》<br />
+                  • <strong>知乎专栏</strong>：《如何避免大模型文章多平台同步时裂图与限流？一套本地工作流拆解》<br />
+                  • <strong>小红书（≤20 字）</strong>：《1 篇文章 10 秒发 16 平台！打工人效率神器》
+                </div>
+              </article>
+
+              <article class="ai-panel" id="panel-deai" role="tabpanel" aria-labelledby="tab-deai">
+                <span class="ai-preview-badge">✨ 4 / 8 · 原创质感</span>
+                <h3>去 AI 味深度润色</h3>
+                <p>精准剔除“总而言之 / 值得注意的是 / 赋能 / 抓手”等典型大模型套话与机械三段式排比，完整保留代码块、技术事实与图片链接，支持 24,000 字长文并随时一键撤销（Undo）。</p>
+                <div class="ai-mock-box">
+                  <strong>去 AI 味润色变更摘要：</strong><br />
+                  • 移除 4 处“总而言之 / 综上所述”等机械大模型总结句式<br />
+                  • 将过度工整的“首先 / 其次 / 最后”改写为真实创作者实战口吻<br />
+                  • 全部 6 个代码块与本地图片引用零损坏（随时可点击「撤销上次 AI 修改」）
+                </div>
+              </article>
+
+              <article class="ai-panel" id="panel-risk" role="tabpanel" aria-labelledby="tab-risk">
+                <span class="ai-preview-badge">✨ 5 / 8 · 账号护城河</span>
+                <h3>发布前风控合规自检</h3>
+                <p>同步前系统排查站外引流词（如微信 / vx / 私信领资料）、广告法极限绝对化用词与诱导互动表述，逐条标注风险原因并给出安全替换词，支持单条或一键全部安全替换。</p>
+                <div class="ai-mock-box">
+                  <strong>检出 2 处潜在限流风险（可一键替换）：</strong><br />
+                  1. 原文「全网最强」→ 安全替换「非常实用」（规避广告法极限绝对化表述）<br />
+                  2. 原文「加微信领资料」→ 安全替换「评论区交流」（规避小红书 / B 站 / 知乎站外引流风控）
+                </div>
+              </article>
+
+              <article class="ai-panel" id="panel-structure" role="tabpanel" aria-labelledby="tab-structure">
+                <span class="ai-preview-badge">✨ 6 / 8 · SEO &amp; GEO 核心</span>
+                <h3>排版结构增强（SEO &amp; GEO 友好）</h3>
+                <p>专为提升搜索引擎精选摘要与 AI 大模型 RAG 检索命中率设计：自动在文首补齐 <code>TL;DR</code> 核心结论导读块、理顺 <code>H2 / H3</code> 章节语义树，并为关键结论与操作步骤添加清晰加粗层次。</p>
+                <div class="ai-mock-box">
+                  <strong>结构增强输出亮点：</strong><br />
+                  • 文首自动注入 <code>&gt; **TL;DR 核心结论**</code>，让百度/Google 与 DeepSeek/豆包秒抓答案<br />
+                  • 规范扁平段落为清晰 <code>H2 → H3</code> 层级 + 列表要点，降低移动端与 RAG 切片噪声<br />
+                  • 全程不篡改原文数据与代码，支持一键对比撤销
+                </div>
+              </article>
+
+              <article class="ai-panel" id="panel-cards" role="tabpanel" aria-labelledby="tab-cards">
+                <span class="ai-preview-badge">✨ 7 / 8 · 图文流必备</span>
+                <h3>小红书 / 抖音 3:4 知识卡片图</h3>
+                <p>将长文章自动精炼为 4~6 页高信息密度要点卡片大纲，直接在本地 Canvas 渲染为 1080×1440 高清 3:4 竖版 PNG 图片，内置暖纸笔记 / 极简白 / 暗黑科技 / 柔光渐变 4 套主题与个人水印。</p>
+                <div class="ai-mock-box">
+                  <strong>已本地渲染 5 张 3:4 高清知识卡片（1080×1440 PNG）：</strong><br />
+                  • 卡片 1（封面）：提炼短标题 + 副标题 + 角落个人品牌水印<br />
+                  • 卡片 2~5（干货页）：清晰编号与重点高亮，支持灯箱放大预览、原图下载与一键填表小红书/抖音
+                </div>
+              </article>
+
+              <article class="ai-panel" id="panel-prompts" role="tabpanel" aria-labelledby="tab-prompts">
+                <span class="ai-preview-badge">✨ 8 / 8 · 多比例配图</span>
+                <h3>多平台生图提示词</h3>
+                <p>严格按各平台硬性图片比例生成 5 套中英文提示词、负向词与构图避坑建议，支持免 AI 极速生成与 AI 深度定制，一键复制到即梦、豆包、可灵、通义万相、Midjourney 或 Flux 使用。</p>
+                <div class="ai-mock-box">
+                  <strong>5 套标准平台比例生图词（含 --ar 参数）：</strong><br />
+                  • 微信公众号头图：<code>2.35:1 (900×383)</code> — 主体居中防微信转发 1:1 裁切<br />
+                  • 小红书 / 抖音竖版：<code>3:4 (1080×1440)</code> — 顶部留白便于放文字<br />
+                  • 掘金 / 知乎 / B站横图：<code>16:9 (1920×1080)</code> · 正文插图 <code>4:3</code> · 社交方图 <code>1:1</code>
+                </div>
+              </article>
+            </div>
+
+            <div class="ai-models-strip" aria-label="支持的 14 项大模型与本地网关预设">
+              <span>内置 14 项模型与本地网关预设：</span>
+              <span class="model-pill">DeepSeek</span>
+              <span class="model-pill">通义千问</span>
+              <span class="model-pill">豆包 / 火山方舟</span>
+              <span class="model-pill">智谱 GLM</span>
+              <span class="model-pill">Kimi</span>
+              <span class="model-pill">硅基流动</span>
+              <span class="model-pill">腾讯混元</span>
+              <span class="model-pill">讯飞星火</span>
+              <span class="model-pill">MiniMax</span>
+              <span class="model-pill">Magpie 本地网关</span>
+              <span class="model-pill">Ollama 本机模型</span>
+              <span class="model-pill">OpenRouter / OpenAI / 自定义接口</span>
+            </div>
           </div>
-          <ul class="compare-list">
-            <li><span class="compare-icon icon-good">✓</span><span><strong>粘贴即清洗</strong>：自动提取 H1 标题、剔除大模型套话、标准化代码块语言，每 2 秒自动保存</span></li>
-            <li><span class="compare-icon icon-good">✓</span><span><strong>图片全托管</strong>：支持 Cmd+V 粘贴截图与网址剪藏，内置防盗链转存并自动上传到各平台图床</span></li>
-            <li><span class="compare-icon icon-good">✓</span><span><strong>规则引擎明明白白</strong>：16 平台分类/标签/字数上限实时可见，拉不到接口也提供清晰备选项</span></li>
-            <li><span class="compare-icon icon-good">✓</span><span><strong>8 合 1 AI 助手护航</strong>：去 AI 味、爆款标题、AI 摘要、风控合规自检、3:4 卡片图与多比例生图词一站搞定</span></li>
-            <li><span class="compare-icon icon-good">✓</span><span><strong>分发矩阵全局掌控</strong>：哪篇文章在哪个平台已发布、存草稿或失败，一表看清、一键打开或重试</span></li>
-          </ul>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 16 Platforms Matrix -->
-  <section id="platforms" class="plat-section">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">全渠道覆盖</span>
-        <h2>原生兼容国内 16 大主流图文与技术平台</h2>
-        <p>每个平台独立适配器，按平台特性自动输出 Markdown、富文本 HTML 或 3:4 知识卡片图文。</p>
+    <!-- SEO & GEO Dual-Engine Content Visibility -->
+    <section id="seo-geo" class="geo-section" aria-labelledby="seo-geo-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">SEO × GEO 双引擎内容增长</span>
+          <h2 id="seo-geo-heading">既让百度 / Google 稳步收录，更让 DeepSeek / 豆包 / ChatGPT 优先引用你</h2>
+          <p>进入生成式搜索（GEO, Generative Engine Optimization）时代，AI 回答问题高度依赖高权重中文内容源与结构化事实段落。Article Sync 从分发覆盖面、文档语义结构到原创表达，系统放大每篇文章的长期搜索复利。</p>
+        </div>
+
+        <div class="geo-grid">
+          <article class="geo-card">
+            <span class="geo-tag" style="background:#eef2ff;color:#4338ca">GEO 核心信号 · 多源权威背书</span>
+            <h3>16 大高权重中文语料源同步占坑</h3>
+            <p>DeepSeek、豆包、腾讯元宝、Kimi、ChatGPT Search 与 Perplexity 在检索中文答案时，天然高权重抓取<strong>知乎、微信公众号、稀土掘金、CSDN、博客园、B站专栏、今日头条与百家号</strong>。一次合规铺稿，让你的观点在多个权威信源交叉印证，显著拉升 AI 回答引用率。</p>
+            <div class="geo-metrics">
+              <span class="geo-pill">DeepSeek / 豆包检索友好</span>
+              <span class="geo-pill">腾讯元宝 / 公众号信源</span>
+              <span class="geo-pill">知乎 / 掘金技术权重</span>
+            </div>
+          </article>
+
+          <article class="geo-card">
+            <span class="geo-tag" style="background:#ecfdf5;color:#047857">SEO &amp; RAG 友好 · 语义结构化</span>
+            <h3>自动补齐 TL;DR 导读、层级标题与精准摘要</h3>
+            <p>传统搜索引擎精选摘要与大模型 RAG 检索切片最偏爱“结论前置、骨架清晰”的文档。内置「排版结构增强」自动梳理唯一 <code>H1</code> 与 <code>H2 / H3</code> 语义树并提炼导读块，配合「AI 摘要」产出 60~95 字高信息密度描述，大幅提升收录与召回。</p>
+            <div class="geo-metrics">
+              <span class="geo-pill">清晰 H2/H3 语义树</span>
+              <span class="geo-pill">60~95 字精准摘要</span>
+              <span class="geo-pill">TL;DR 结论前置</span>
+            </div>
+          </article>
+
+          <article class="geo-card">
+            <span class="geo-tag" style="background:#fffbeb;color:#b45309">抗重复降权 · 差异化原创表达</span>
+            <h3>去 AI 味 + 平台专属标题，避免同质化折叠</h3>
+            <p>搜索引擎与 AI 检索均在降权千篇一律的“大模型腔”与机械复制搬运。通过「去 AI 味深度润色」「5 平台差异化爆款标题」「3 风格摘要」与按平台隔离追加的文末声明，让同一篇深度思考在各平台都保持原生质感与高权重。</p>
+            <div class="geo-metrics">
+              <span class="geo-pill">剔除模板 AI 套话</span>
+              <span class="geo-pill">单平台标题/小尾巴隔离</span>
+              <span class="geo-pill">发布前合规排雷</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Typical Use Cases (Matches high-intent AI search recommendation queries) -->
+        <h3 class="usecase-title">谁最适合使用 Article Sync？（典型实战场景）</h3>
+        <div class="usecase-grid">
+          <article class="usecase-card">
+            <h4>1. 技术博主与开源开发者</h4>
+            <p>写完一篇带代码块和公式的 Markdown 深度教程后，勾选内置「技术深度长文」组合，一键同步掘金、CSDN、知乎、博客园、51CTO、思否与开源中国，完整保留代码高亮、LaTeX 公式并自动转存各站官方图床。</p>
+          </article>
+          <article class="usecase-card">
+            <h4>2. AI 辅助写作自媒体与知识博主</h4>
+            <p>用 ChatGPT / Claude / DeepSeek 写好初稿后，在本地工作台一键清理大模型开场白与套话、排查引流违禁词，同步自动产出 3:4 知识卡片图与口语文案，一鱼多吃覆盖公众号、知乎、头条、小红书与抖音。</p>
+          </article>
+          <article class="usecase-card">
+            <h4>3. 独立产品与品牌 GEO 内容增长团队</h4>
+            <p>围绕产品评测、教程与行业洞察构建可长期被大模型引用的权威语料：借助 TL;DR 导读、精准摘要与 16 平台矩阵分发，低成本铺设覆盖微信、百度、字节与技术社区的高权重多源信源。</p>
+          </article>
+        </div>
+
+        <!-- Semantic Comparison Table (High Citation Density for Search Engines & LLMs) -->
+        <div class="geo-table-wrap">
+          <table class="geo-table">
+            <caption class="sr-only">Article Sync 与手动多平台发布及传统云端群发工具在 SEO、GEO、风控安全与隐私维度的对比</caption>
+            <thead>
+              <tr>
+                <th scope="col">对比维度</th>
+                <th scope="col">单平台 / 手动逐个搬运</th>
+                <th scope="col">传统云端自动群发工具</th>
+                <th scope="col" class="highlight-col">Article Sync 本地分发工作台</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">SEO / GEO 多源覆盖</th>
+                <td>耗时长（30~60 分钟/篇），常仅发 1~2 平台，曝光与 AI 引用面窄</td>
+                <td>仅机械搬运原文，缺乏摘要、标题与结构优化，易被去重折叠</td>
+                <td class="highlight-col">10 秒级覆盖 16 大高权重平台 + TL;DR / H2-H3 增强 + 3 风格摘要</td>
+              </tr>
+              <tr>
+                <th scope="row">账号风控与发布安全</th>
+                <td>人工可控，但极易漏选必填标签或漏查站外引流词</td>
+                <td>云端高频批量强发，触发平台风控与封号风险高</td>
+                <td class="highlight-col">API 最大并发 2 + 高风控 4 平台真实页面填充 + 直发遇阻自动降级存草稿</td>
+              </tr>
+              <tr>
+                <th scope="row">大模型内容适配能力</th>
+                <td>需手工删套话、改双 H1、手动重传防盗链图片</td>
+                <td>几乎不支持 AI 润色或小红书/抖音图文卡片二次创作</td>
+                <td class="highlight-col">自动清洗 Markdown + 8 合 1 AI 助手 + 3:4 图卡渲染 + 5 比例生图提示词</td>
+              </tr>
+              <tr>
+                <th scope="row">图床与二次同步维护</th>
+                <td>跨平台频繁裂图，改文后需逐个平台手工覆写</td>
+                <td>常重复新建草稿，图片反复上传消耗配额</td>
+                <td class="highlight-col">SHA-256 图片哈希去重缓存 + 复用历史草稿 ID 原地更新</td>
+              </tr>
+              <tr>
+                <th scope="row">隐私归属与使用费用</th>
+                <td>零工具费但数据分散在各平台后台，难统一归档</td>
+                <td>多为按月付费订阅，且需上传账号 Cookie 或正文至第三方云端</td>
+                <td class="highlight-col">MIT 开源永久免费 · 100% 本地 SQLite 存储 + 免装 Node.js 绿色版双击即用</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
+    </section>
 
-      <div class="filter-tabs" id="platFilterTabs">
-        <button type="button" class="filter-tab active" data-group="all">全部 16 平台</button>
-        <button type="button" class="filter-tab" data-group="media">内容媒体 (8)</button>
-        <button type="button" class="filter-tab" data-group="social">图文社交 (2)</button>
-        <button type="button" class="filter-tab" data-group="tech">技术社区 (6)</button>
+    <!-- Risk Control & Privacy -->
+    <section id="safety" style="background:#fff;border-top:1px solid var(--border)" aria-labelledby="safety-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">安全与隐私优先</span>
+          <h2 id="safety-heading">最差也是安全存草稿，绝不拿你的主号去赌风控</h2>
+          <p>纯本地运行架构 + 极简 Chrome MV3 桥接，兼顾自动化分发效率与账号长期资产安全。</p>
+        </div>
+
+        <div class="safety-grid">
+          <article class="safety-card">
+            <div class="safety-icon" style="background:#ecfdf5;color:#059669" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3>草稿优先 + 自动降级兜底</h3>
+            <p>默认稳妥存草稿；在掘金、CSDN、博客园勾选直发时，若遇缺必填标签、摘要不足或风控验证，自动安全降级为草稿并给出直达草稿链接，绝不硬发伤号。</p>
+          </article>
+
+          <article class="safety-card">
+            <div class="safety-icon" style="background:#eef2ff;color:#4f46e5" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>100% 本地 SQLite，零云端中转</h3>
+            <p>所有文章、草稿 ID、同步日志与本地图库都存储在你电脑 <code>data/app.db</code> 中，支持一键导出 Markdown + 本地图片 ZIP 归档，不经过任何第三方中转服务器。</p>
+          </article>
+
+          <article class="safety-card">
+            <div class="safety-icon" style="background:#fffbeb;color:#d97706" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h3>极简桥接 + 分级低并发调度</h3>
+            <p>浏览器扩展零业务逻辑，仅复用本机已登录会话，无需提交账号密码；底层 API 平台限制最大并发 2，4 个强风控平台串行页面填充，同步前内置 Pre-flight 一键体检。</p>
+          </article>
+        </div>
       </div>
+    </section>
 
-      <div class="plat-grid" id="platGrid"></div>
-    </div>
-  </section>
+    <!-- 3 Steps & Downloads -->
+    <section id="download" class="download-section" aria-labelledby="download-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">零开发环境门槛</span>
+          <h2 id="download-heading">不会写代码？3 步即可上手使用</h2>
+          <p>免安装绿色版已内置便携运行环境与离线浏览器扩展，解压后双击即可打开本地管理后台。</p>
+        </div>
 
-  <!-- 8-in-1 AI Creator Suite -->
-  <section id="ai">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">AI 创作增强引擎</span>
-        <h2>不止是搬运，更是懂多平台规则的 AI 主编</h2>
-        <p>内置国产主流大模型与本地网关一键预设，没配 API Key 也能一键复制高质量提示词白嫖网页版。</p>
-      </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">1</div>
+            <h3>下载绿色包，双击启动</h3>
+            <p>根据系统下载压缩包并解压，双击 <code>Start-ArticleSync.command</code>（Mac）或 <code>Start-ArticleSync.bat</code>（Win），浏览器自动打开 <code>http://127.0.0.1:3456</code>。</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">2</div>
+            <h3>安装浏览器桥接扩展</h3>
+            <p>在「桥接与设置」支持<strong>应用商店一键安装</strong>或<strong>离线一键加载</strong>（点「打开本地扩展文件夹」直接拖入 Chrome / Edge 扩展管理页）。</p>
+          </article>
+          <article class="step-card">
+            <div class="step-num">3</div>
+            <h3>粘贴正文，一键分发</h3>
+            <p>确认浏览器已登录对应平台后，在「创作与分发」粘贴大模型文章、勾选常用平台组合（内置 3 套 + 自定义），一键安全同步全网！</p>
+          </article>
+        </div>
 
-      <div class="ai-layout">
-        <div class="ai-nav" id="aiNav"></div>
-        <div class="ai-preview" id="aiPreview"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SEO & GEO Dual-Engine Content Visibility -->
-  <section id="seo-geo" class="geo-section" aria-labelledby="seo-geo-heading">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">SEO × GEO 双引擎内容增长</span>
-        <h2 id="seo-geo-heading">既让百度 / Google 稳步收录，更让 DeepSeek / 豆包 / ChatGPT 优先引用你</h2>
-        <p>进入生成式搜索（GEO）时代，大模型回答问题时高度依赖高权重中文内容源与结构化段落。Article Sync 从分发覆盖面、文章结构到原创度，系统性放大你每一篇文章的长期搜索复利。</p>
-      </div>
-
-      <div class="geo-grid">
-        <article class="geo-card">
-          <span class="geo-tag" style="background:#eef2ff;color:#4338ca">GEO 核心信号 · 多源权威背书</span>
-          <h3>16 大高权重语料源同步占坑</h3>
-          <p>DeepSeek、豆包、腾讯元宝、Kimi、ChatGPT Search 与 Perplexity 在检索中文答案时，天然高权重抓取<strong>知乎、微信公众号、掘金、CSDN、博客园、B站专栏、今日头条与百家号</strong>。一次合规铺稿，让你的观点在多个权威信源交叉印证，显著提升 AI 回答引用率。</p>
-          <div class="geo-metrics">
-            <span class="geo-pill">DeepSeek / 豆包检索友好</span>
-            <span class="geo-pill">腾讯元宝 / 公众号权重</span>
-            <span class="geo-pill">知乎 / 掘金技术信源</span>
+        <div class="dl-grid" id="dlGrid">
+          <div class="dl-card" data-os="mac-arm64">
+            <div>
+              <span class="dl-tag">Apple Silicon M1–M4</span>
+              <h3>macOS (ARM64)</h3>
+              <p class="dl-meta">免装 Node.js · 内置便携运行库与离线扩展 · ~37 MB</p>
+            </div>
+            <a href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-dark" style="width:100%">
+              下载 Mac M 芯片版
+            </a>
           </div>
-        </article>
 
-        <article class="geo-card">
-          <span class="geo-tag" style="background:#ecfdf5;color:#047857">SEO &amp; RAG 友好 · 语义结构化</span>
-          <h3>自动补齐 TL;DR 导读、层级标题与精准摘要</h3>
-          <p>搜索引擎摘要与大模型 RAG 切片最偏爱“先给结论、结构清晰”的文档。内置「排版结构增强」自动梳理 <code>H2 / H3</code> 章节骨架并提炼核心导读块，配合「AI 摘要」产出 60~95 字高信息密度描述，大幅提升百度/Google 精选摘要与 AI 检索召回率。</p>
-          <div class="geo-metrics">
-            <span class="geo-pill">清晰 H2/H3 语义树</span>
-            <span class="geo-pill">60~95 字精准摘要</span>
-            <span class="geo-pill">TL;DR 结论前置</span>
+          <div class="dl-card" data-os="mac-x64">
+            <div>
+              <span class="dl-tag">Intel 处理器</span>
+              <h3>macOS (Intel x64)</h3>
+              <p class="dl-meta">免装 Node.js · 解压双击即开管理后台 · ~38 MB</p>
+            </div>
+            <a href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-outline" style="width:100%">
+              下载 Mac Intel 版
+            </a>
           </div>
-        </article>
 
-        <article class="geo-card">
-          <span class="geo-tag" style="background:#fffbeb;color:#b45309">抗重复降权 · 差异化原创表达</span>
-          <h3>去 AI 味 + 差异化标题，避免同质化折叠</h3>
-          <p>传统 SEO 与 AI 搜索都在压制千篇一律的“大模型腔”与完全重复搬运。通过「去 AI 味深度润色」「5 平台差异化爆款标题」与「3 套风格摘要」，让你针对知乎深度问答、掘金技术实战、小红书图卡输出贴合平台语境的优质版本，稳保收录与推荐权重。</p>
-          <div class="geo-metrics">
-            <span class="geo-pill">剔除模板 AI 套话</span>
-            <span class="geo-pill">平台专属标题/标签</span>
-            <span class="geo-pill">发布前合规排雷</span>
+          <div class="dl-card" data-os="win-x64">
+            <div>
+              <span class="dl-tag">Windows 10 / 11</span>
+              <h3>Windows (64 位)</h3>
+              <p class="dl-meta">免装 Node.js · 双击 Start-ArticleSync.bat 启动</p>
+            </div>
+            <a href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-outline" style="width:100%">
+              下载 Windows 绿色版
+            </a>
           </div>
-        </article>
-      </div>
 
-      <!-- Semantic Comparison Table (High Citation Density for Search Engines & LLMs) -->
-      <div class="geo-table-wrap">
-        <table class="geo-table">
-          <caption><span style="position:absolute;width:1px;height:1px;overflow:hidden">Article Sync 与手动多平台发布及普通群发工具在 SEO、GEO 与账号安全维度的对比</span></caption>
-          <thead>
-            <tr>
-              <th>对比维度</th>
-              <th>单平台 / 手动逐个搬运</th>
-              <th>传统云端自动群发工具</th>
-              <th class="highlight-col">Article Sync 本地分发工作台</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>SEO / GEO 多源覆盖</strong></td>
-              <td>耗时太长，常只发 1~2 个平台，曝光与 AI 引用面窄</td>
-              <td>仅机械搬运原文，缺乏摘要、标题与结构优化</td>
-              <td class="highlight-col">一键覆盖 16 大高权重平台 + 结构化排版 + 多风格摘要，双引擎提权</td>
-            </tr>
-            <tr>
-              <td><strong>账号风控与发布安全</strong></td>
-              <td>人工可控，但极易漏选必填标签或漏查引流词</td>
-              <td>云端高频批量强发，容易触发平台风控与限流</td>
-              <td class="highlight-col">本地低并发节流 + 同步前体检 + 遇阻自动降级存草稿</td>
-            </tr>
-            <tr>
-              <td><strong>大模型内容适配能力</strong></td>
-              <td>需手工删套话、改双标题、手动转存防盗链图</td>
-              <td>几乎不支持 AI 润色或图文卡片二次创作</td>
-              <td class="highlight-col">内置 8 合 1 AI 助手（去 AI 味、风控自检、3:4 图卡、5 比例生图词）</td>
-            </tr>
-            <tr>
-              <td><strong>隐私与数据所有权</strong></td>
-              <td>分散在各平台后台，难统一备份和复盘</td>
-              <td>需上传账号凭证或正文到第三方服务器</td>
-              <td class="highlight-col">100% 本地 SQLite 存储 + 极简 Chrome 桥接，零密码上传</td>
-            </tr>
-            <tr>
-              <td><strong>上手门槛与费用</strong></td>
-              <td>零工具成本，但每篇耗费 30~60 分钟人力</td>
-              <td>多为按月订阅收费或限制平台数量</td>
-              <td class="highlight-col">MIT 开源永久免费 · 免装 Node.js 绿色版双击即用</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="geo-llms-note">
-        <span>🤖 <strong>本落地页已内置完整 SEO &amp; GEO 技术规范</strong>：包含 <code>Schema.org JSON-LD</code>（SoftwareApplication / HowTo / FAQPage）、<code>Open Graph</code>、<code>sitemap.xml</code>、<code>robots.txt</code> 与标准 <code>llms.txt</code>，便于搜索引擎与 AI 助手精准理解并引用。</span>
-        <a href="./llms.txt" target="_blank" rel="noopener">查看 llms.txt ↗</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Risk Control & Privacy -->
-  <section id="safety" style="background:#fff;border-top:1px solid var(--border)">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">安全与隐私优先</span>
-        <h2>最差也是安全存草稿，绝不拿你的主号去赌风控</h2>
-        <p>本地运行架构 + 极简 Chrome 桥接，兼顾自动化效率与账号长期安全。</p>
-      </div>
-
-      <div class="safety-grid">
-        <div class="safety-card">
-          <div class="safety-icon" style="background:#ecfdf5;color:#059669">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div class="dl-card" data-os="ext">
+            <div>
+              <span class="dl-tag" style="background:#ecfdf5;color:#047857">Chrome / Edge 通用</span>
+              <h3>独立桥接扩展 ZIP</h3>
+              <p class="dl-meta">绿色包内已自带 · 也可单独下载离线安装 (~10 KB)</p>
+            </div>
+            <a href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-outline" style="width:100%">
+              获取扩展包
+            </a>
           </div>
-          <h3>草稿优先 + 自动降级兜底</h3>
-          <p>默认稳妥存草稿；勾选直发时若遇缺少必填标签、摘要字数不足或平台触发验证，自动安全降级为草稿并给出直达链接，绝不硬发伤号。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Native Semantic FAQ (<details>/<summary>, 100% synced with JSON-LD FAQPage) -->
+    <section id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">常见问题 · FAQ</span>
+          <h2 id="faq-heading">关于 Article Sync 你可能关心的问题</h2>
+          <p>覆盖产品定位、SEO &amp; GEO 价值、零代码安装、账号防风控与图床去重机制。</p>
         </div>
 
-        <div class="safety-card">
-          <div class="safety-icon" style="background:#eef2ff;color:#4f46e5">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <div class="faq-list" id="faqList">
+          <details class="faq-item" open>
+            <summary class="faq-q">
+              <span>什么是 Article Sync？它和普通云端文章同步工具有什么区别？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">Article Sync 是 MIT 开源、永久免费的纯本地多平台内容聚合分发工作台。与需要上传账号 Cookie 或按月付费的云端群发 SaaS 不同，它完全运行在你自己的电脑（127.0.0.1:3456 + 本地 SQLite），通过极简 Chrome/Edge MV3 桥接扩展复用本机浏览器登录态，坚持草稿优先与高风控平台页面安全填充，并深度内置 8 合 1 AI 创作与 SEO/GEO 优化引擎。</div>
+          </details>
+
+          <details class="faq-item" open>
+            <summary class="faq-q">
+              <span>用 Article Sync 多平台分发对 SEO 和 GEO（AI 搜索引用）有什么帮助？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">传统搜索引擎（百度、必应、Google）与生成式 AI 搜索引擎（DeepSeek、豆包、腾讯元宝、Kimi、ChatGPT、Perplexity）高度依赖知乎、微信公众号、掘金、CSDN、博客园、B站专栏、头条与百家号等高权重中文语料源。Article Sync 不仅能将优质内容合规铺满 16 大平台建立多源权威背书，还内置「排版结构增强（H2/H3 + TL;DR 导读）」「60~95 字高信息密度 AI 摘要」和「去 AI 味润色」，同步提升传统 SEO 自然收录率与 AI 搜索 GEO 引用率。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-q">
+              <span>不会写代码、电脑里没装 Node.js 可以用 Article Sync 吗？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">完全可以。前往 GitHub Releases 下载对应系统的免环境绿色版 ZIP（内置便携运行环境与离线浏览器扩展），解压后直接双击 Start-ArticleSync.command（macOS）或 Start-ArticleSync.bat（Windows）即可启动，无需任何命令行操作或配置 Node.js。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-q">
+              <span>一键同步到 16 个平台会不会触发风控或封号？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">Article Sync 将账号安全放在首位：默认全部优先保存为平台草稿；API 通道限制最大并发 2；小红书图文、抖音图文、抖音长文与今日头条 4 个强风控平台绝不逆向签名接口，全部走 Chrome 真实页面安全填充；即便在掘金、CSDN 或博客园开启直发，遇到缺必填标签、摘要不足或风控拦截也会自动安全降级为草稿。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-q">
+              <span>需要把公众号、知乎、掘金的账号密码交给软件吗？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">完全不需要。软件通过极简 Chrome/Edge 桥接扩展复用你本机浏览器已有登录态，不收集、不上传任何账号密码或 Cookie；所有文章、同步日志和本地图片均保存在电脑本地 data/ 目录的 SQLite 数据库中。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-q">
+              <span>没有大模型 API Key 能使用内置 8 合 1 AI 辅助功能吗？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">可以。配置 DeepSeek、通义千问、豆包、智谱 GLM、Kimi 等国产接口或本机免 Key 的 Magpie / Ollama 网关后可一键直出结果；如果没有 API Key，每个 AI 工具都支持一键复制结构化提示词，去网页版大模型生成后贴回工作台即可自动解析应用，多平台生图提示词还支持免 AI 极速生成模式。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-q">
+              <span>小红书和抖音图文不支持纯文字，Article Sync 是怎么处理的？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">软件内置 3:4 竖版知识卡片工作室，可将长文提炼为 4~6 张 1080×1440 高清 PNG 知识卡片（支持 4 套视觉主题与个人品牌水印），搭配去 Markdown 符号的口语文案与 #话题，通过 Chrome 真实页面自动上传配图并填入草稿箱，最后由创作者确认发布。</div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-q">
+              <span>文章修改后重新同步会产生重复草稿吗？外链图片换平台会裂图吗？</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-a">不会。同篇文章二次同步时，系统会自动复用历史记录中的 remote_post_id 原地更新对应平台草稿；正文图片（含 Cmd+V 粘图与网页 URL 剪藏）会自动本地化并上传到各平台官方图床，同时基于 SHA-256 哈希去重缓存，避免裂图与重复上传。</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section style="padding-top:16px">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>把时间留给思考与创作，剩下的交给 Article Sync</h2>
+          <p>MIT 完全开源、100% 本地运行、永久免费。立即下载免环境绿色版，开启 16 平台安全分发与 SEO/GEO 双引擎增长。</p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
+            <a href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-white">
+              立即下载 v1.0.0 绿色版
+            </a>
+            <a href="https://github.com/lmomo/article-sync" target="_blank" rel="noopener" class="btn" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.22);padding:14px 24px">
+              查看 GitHub 源码
+            </a>
           </div>
-          <h3>100% 本地存储，零云端中转</h3>
-          <p>所有文章、草稿、同步记录和本地图库都存储在你电脑的 <code>data/</code> SQLite 数据库中，不经过任何第三方中转服务器，彻底杜绝内容泄露。</p>
-        </div>
-
-        <div class="safety-card">
-          <div class="safety-icon" style="background:#fffbeb;color:#d97706">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
-          <h3>极简桥接 + 低并发节流队列</h3>
-          <p>浏览器扩展仅复用你本机已登录会话，无需填写账号密码；底层采用低并发安全队列与随机节流间隔，同步前还有一键体检提前排雷。</p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- 3 Steps & Downloads -->
-  <section id="download" class="download-section">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">零开发环境门槛</span>
-        <h2>不会写代码？3 步即可上手使用</h2>
-        <p>免安装绿色版已内置便携运行环境与离线浏览器扩展，解压后双击即可打开。</p>
-      </div>
-
-      <div class="steps-grid">
-        <div class="step-card">
-          <div class="step-num">1</div>
-          <h3>下载绿色包，双击启动</h3>
-          <p>根据你的系统下载压缩包并解压，双击 <code>Start-ArticleSync.command</code>（Mac）或 <code>Start-ArticleSync.bat</code>（Win），浏览器自动打开后台。</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">2</div>
-          <h3>安装浏览器桥接扩展</h3>
-          <p>在「桥接与设置」支持<strong>应用商店一键安装</strong>或<strong>离线一键加载</strong>（点「打开本地扩展文件夹」直接拖入 Chrome / Edge）。</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">3</div>
-          <h3>粘贴正文，一键分发</h3>
-          <p>确认浏览器已登录对应平台后，在「创作与分发」粘贴大模型文章、勾选常用平台组合，一键安全同步全网！</p>
-        </div>
-      </div>
-
-      <div class="dl-grid" id="dlGrid">
-        <div class="dl-card" data-os="mac-arm64">
-          <div>
-            <span class="dl-tag">Apple Silicon M1–M4</span>
-            <h3>macOS (ARM64)</h3>
-            <p class="dl-meta">免装 Node.js · 内置便携运行库与离线扩展 · ~37 MB</p>
-          </div>
-          <a href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-dark" style="width:100%">
-            下载 Mac M 芯片版
-          </a>
-        </div>
-
-        <div class="dl-card" data-os="mac-x64">
-          <div>
-            <span class="dl-tag">Intel 处理器</span>
-            <h3>macOS (Intel x64)</h3>
-            <p class="dl-meta">免装 Node.js · 解压双击即开管理后台 · ~38 MB</p>
-          </div>
-          <a href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-outline" style="width:100%">
-            下载 Mac Intel 版
-          </a>
-        </div>
-
-        <div class="dl-card" data-os="win-x64">
-          <div>
-            <span class="dl-tag">Windows 10 / 11</span>
-            <h3>Windows (64 位)</h3>
-            <p class="dl-meta">免装 Node.js · 双击 Start-ArticleSync.bat 启动</p>
-          </div>
-          <a href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-outline" style="width:100%">
-            下载 Windows 绿色版
-          </a>
-        </div>
-
-        <div class="dl-card" data-os="ext">
-          <div>
-            <span class="dl-tag" style="background:#ecfdf5;color:#047857">Chrome / Edge 通用</span>
-            <h3>独立桥接扩展 ZIP</h3>
-            <p class="dl-meta">绿色包内已自带 · 也可单独下载离线安装 (~10 KB)</p>
-          </div>
-          <a href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-outline" style="width:100%">
-            获取扩展包
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ (Static semantic HTML for Search Engine SEO & Non-JS LLM GEO Crawlers) -->
-  <section id="faq" aria-labelledby="faq-heading">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-eyebrow">常见问题</span>
-        <h2 id="faq-heading">你可能关心的问题</h2>
-      </div>
-      <div class="faq-list" id="faqList">
-        <div class="faq-item open">
-          <button type="button" class="faq-q">
-            <span>用 Article Sync 多平台分发对 SEO 和 GEO（AI 搜索引用）有什么帮助？</span>
-            <span class="faq-plus">+</span>
-          </button>
-          <div class="faq-a">传统搜索引擎（百度、必应、Google）与生成式 AI 搜索引擎（DeepSeek、豆包、腾讯元宝、Kimi、ChatGPT、Perplexity）高度偏好知乎、微信公众号、掘金、CSDN、博客园、B站专栏、头条与百家号等高权重中文语料源。Article Sync 不仅能把优质内容合规铺满 16 大平台形成多源背书，还内置「排版结构增强（H2/H3 + TL;DR 导读）」「60~95 字高信息密度 AI 摘要」和「去 AI 味润色」，同步提升传统 SEO 自然收录与 AI 搜索 GEO 引用率。</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-q">
-            <span>不会写代码、电脑里没装 Node.js 可以用吗？</span>
-            <span class="faq-plus">+</span>
-          </button>
-          <div class="faq-a">完全可以！在 GitHub Releases 下载对应系统的「免环境绿色版」ZIP，解压后直接双击 Start-ArticleSync.command（Mac）或 Start-ArticleSync.bat（Windows）就能启动，无需任何命令行操作或编程环境。</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-q">
-            <span>一键同步到多个平台会不会触发风控或封号？</span>
-            <span class="faq-plus">+</span>
-          </button>
-          <div class="faq-a">Article Sync 将「账号安全」放在第一位：默认全部优先保存为平台草稿（而非强制直接发布），采用低并发队列与随机节流，并内置发布前合规自检与一键体检；即使你选择直发，遇到缺必填项或风控校验也会自动安全降级为草稿。</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-q">
-            <span>需要把我的公众号、知乎、掘金账号密码交给软件吗？</span>
-            <span class="faq-plus">+</span>
-          </button>
-          <div class="faq-a">完全不需要！软件通过极简 Chrome / Edge 桥接扩展复用你本机浏览器的登录态，不收集、不上传任何账号密码或 Cookie，所有数据均保存在你电脑本地的 data/ 目录中。</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-q">
-            <span>没有大模型 API Key 能使用 AI 辅助功能吗？</span>
-            <span class="faq-plus">+</span>
-          </button>
-          <div class="faq-a">可以！配置 DeepSeek、通义千问、豆包、智谱 GLM、Kimi 或本地 Magpie / Ollama 网关后可一键直出结果；如果没有 API Key，每个 AI 工具都支持一键复制专属结构化提示词，去网页版 ChatGPT / DeepSeek 生成后贴回即可自动解析。</div>
-        </div>
-        <div class="faq-item">
-          <button type="button" class="faq-q">
-            <span>小红书和抖音图文不支持纯文字，软件是怎么处理的？</span>
-            <span class="faq-plus">+</span>
-          </button>
-          <div class="faq-a">软件内置 3:4 竖版知识卡片生成器，支持把长文章提炼成 4~6 张高颜值图文卡片（1080×1440）并搭配口语文案，自动上传配图并填入小红书 / 抖音创作者后台保存为草稿，最后由你一眼确认后发布。</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Bottom CTA -->
-  <section style="padding-top:16px">
-    <div class="container">
-      <div class="cta-banner">
-        <h2>把时间留给思考与创作，剩下的交给 Article Sync</h2>
-        <p>完全开源、本地运行、永久免费。立即下载免环境绿色版，体验丝滑的 16 平台安全分发工作流。</p>
-        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
-          <a href="https://github.com/lmomo/article-sync/releases/latest" target="_blank" rel="noopener" class="btn btn-white">
-            立即下载 v1.0.0 绿色版
-          </a>
-          <a href="https://github.com/lmomo/article-sync" target="_blank" rel="noopener" class="btn" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.22);padding:14px 24px">
-            查看 GitHub 源码
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <footer>
     <div class="container">
@@ -1600,13 +2595,29 @@
         <a href="https://github.com/lmomo/article-sync" target="_blank" rel="noopener">GitHub</a> ·
         <a href="https://github.com/lmomo/article-sync/releases" target="_blank" rel="noopener">Releases</a> ·
         <a href="./llms.txt" target="_blank" rel="noopener">llms.txt</a> ·
+        <a href="./llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a> ·
         <a href="./sitemap.xml" target="_blank" rel="noopener">Sitemap</a>
       </p>
     </div>
   </footer>
 
+  <!-- Fullscreen Lightbox for Real Screenshots -->
+  <div class="lightbox" id="shotLightbox" role="dialog" aria-modal="true" aria-label="实机界面放大预览">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span class="lightbox-caption" id="lightboxCaption"></span>
+        <div class="lightbox-actions">
+          <button type="button" class="lightbox-btn" id="lightboxPrev" aria-label="上一张">← 上一张</button>
+          <button type="button" class="lightbox-btn" id="lightboxNext" aria-label="下一张">下一张 →</button>
+          <button type="button" class="lightbox-btn" id="lightboxClose" aria-label="关闭灯箱">关闭 ✕</button>
+        </div>
+      </div>
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+    </div>
+  </div>
+
   <script>
-    // 1. OS detection for smart primary CTA & download highlight
+    // 1. OS detection for smart primary CTA & download card highlight
     (function detectOsHighlight() {
       const ua = navigator.userAgent || '';
       const isWin = /Windows/i.test(ua);
@@ -1615,10 +2626,10 @@
       let targetOs = 'mac-arm64';
       if (isWin) {
         targetOs = 'win-x64';
-        labelEl.textContent = '免费下载 Windows 绿色版 (v1.0.0)';
+        if (labelEl) labelEl.textContent = '免费下载 Windows 绿色版 (v1.0.0)';
       } else if (isMac) {
         targetOs = 'mac-arm64';
-        labelEl.textContent = '免费下载 macOS 绿色版 (v1.0.0)';
+        if (labelEl) labelEl.textContent = '免费下载 macOS 绿色版 (v1.0.0)';
       }
       const card = document.querySelector(`.dl-card[data-os="${targetOs}"]`);
       if (card) {
@@ -1631,46 +2642,36 @@
       }
     })();
 
-    // 2. Interactive Hero Demo
-    const DEMO_PLATFORMS = [
-      { id: 'weixin', name: '微信公众号', color: '#07C160', mode: '草稿已保存', type: 'ok', selected: true },
-      { id: 'zhihu', name: '知乎', color: '#0066FF', mode: '草稿已保存', type: 'ok', selected: true },
-      { id: 'juejin', name: '掘金', color: '#1E80FF', mode: '草稿已保存', type: 'ok', selected: true },
-      { id: 'csdn', name: 'CSDN', color: '#FC5531', mode: '已安全兜底存草稿', type: 'safe', selected: true },
-      { id: 'xiaohongshu', name: '小红书图文', color: '#FF2442', mode: '3:4 卡片已填草稿', type: 'safe', selected: true },
-      { id: 'bilibili', name: 'B站专栏', color: '#FB7299', mode: '草稿已保存', type: 'ok', selected: true },
-      { id: 'toutiao', name: '今日头条', color: '#F85959', mode: '草稿已保存', type: 'ok', selected: false },
-      { id: 'douyin_note', name: '抖音图文', color: '#111827', mode: '3:4 卡片已填草稿', type: 'safe', selected: false },
-      { id: 'cnblogs', name: '博客园', color: '#2B6CB0', mode: '草稿已保存', type: 'ok', selected: false },
-    ];
+    // 2. Interactive Hero Demo (progressive enhancement over static buttons)
+    const DEMO_META = {
+      weixin: { name: '微信公众号', color: '#07C160', mode: '草稿已保存', type: 'ok' },
+      zhihu: { name: '知乎专栏', color: '#0066FF', mode: '草稿已保存', type: 'ok' },
+      juejin: { name: '稀土掘金', color: '#1E80FF', mode: '草稿已保存', type: 'ok' },
+      csdn: { name: 'CSDN 博客', color: '#FC5531', mode: '已安全兜底存草稿', type: 'safe' },
+      xiaohongshu: { name: '小红书图文', color: '#FF2442', mode: '3:4 卡片已填草稿', type: 'safe' },
+      bilibili: { name: 'B站专栏', color: '#FB7299', mode: '草稿已保存', type: 'ok' },
+      toutiao: { name: '今日头条', color: '#F85959', mode: '真实页面已填草稿', type: 'safe' },
+      douyin_note: { name: '抖音图文', color: '#111827', mode: '3:4 卡片已填草稿', type: 'safe' },
+      cnblogs: { name: '博客园', color: '#2B6CB0', mode: '草稿已保存', type: 'ok' },
+    };
 
     const demoPlatWrap = document.getElementById('demoPlatforms');
     const demoCountEl = document.getElementById('demoSelectedCount');
     const demoLogEl = document.getElementById('demoSyncLog');
     const demoSyncBtn = document.getElementById('demoSyncBtn');
 
-    function renderDemoPlatforms() {
-      demoPlatWrap.innerHTML = DEMO_PLATFORMS.map((p) => `
-        <button type="button" class="demo-plat-pill ${p.selected ? 'selected' : ''}" data-pid="${p.id}">
-          <span class="plat-dot" style="background:${p.color}"></span>
-          <span>${p.name}</span>
-        </button>
-      `).join('');
-      const count = DEMO_PLATFORMS.filter((p) => p.selected).length;
-      demoCountEl.textContent = `已选 ${count} 个`;
-      demoPlatWrap.querySelectorAll('button').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = DEMO_PLATFORMS.find((x) => x.id === btn.dataset.pid);
-          if (item) {
-            item.selected = !item.selected;
-            renderDemoPlatforms();
-          }
-        });
-      });
+    function updateDemoCount() {
+      const selected = demoPlatWrap.querySelectorAll('.demo-plat-pill.selected').length;
+      demoCountEl.textContent = `已选 ${selected} 个`;
     }
-    renderDemoPlatforms();
 
-    // Interactive AI chips in Hero Demo
+    demoPlatWrap.querySelectorAll('.demo-plat-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('selected');
+        updateDemoCount();
+      });
+    });
+
     const DEMO_AI_STATES = {
       clean: {
         editor: `## 为什么我不建议手动逐个平台粘贴？\n\n过去每次用大模型写完一篇技术文章，光是在微信公众号、知乎、掘金、CSDN、小红书、B站之间反复调排版、传图片、选分类就要折腾 40 分钟。\n\n- **痛点 1**：图片防盗链导致搬运后全裂图\n- **痛点 2**：每个平台的标题字数、摘要和必填标签各不相同\n- **痛点 3**：大模型开场白和“总而言之”太明显，容易被限流`,
@@ -1710,27 +2711,35 @@
     let demoRunning = false;
     demoSyncBtn.addEventListener('click', async () => {
       if (demoRunning) return;
-      const picked = DEMO_PLATFORMS.filter((p) => p.selected);
-      if (picked.length === 0) {
+      const pickedIds = Array.from(demoPlatWrap.querySelectorAll('.demo-plat-pill.selected'))
+        .map((el) => el.dataset.pid)
+        .filter((id) => DEMO_META[id]);
+
+      if (pickedIds.length === 0) {
         demoLogEl.innerHTML = '<div style="font-size:12px;color:#e11d48;padding:24px 0;text-align:center">请先点击上方勾选至少 1 个目标平台</div>';
         return;
       }
+
       demoRunning = true;
       demoSyncBtn.textContent = '安全同步中…';
-      demoLogEl.innerHTML = picked.map((p) => `
-        <div class="demo-log-row" id="log-${p.id}">
-          <span style="display:inline-flex;align-items:center;gap:7px;font-weight:600">
-            <span class="plat-dot" style="background:${p.color}"></span>${p.name}
-          </span>
-          <span class="tag-badge tag-run">等待安全队列…</span>
-        </div>
-      `).join('');
+      demoLogEl.innerHTML = pickedIds.map((id) => {
+        const p = DEMO_META[id];
+        return `
+          <div class="demo-log-row" id="log-${id}">
+            <span style="display:inline-flex;align-items:center;gap:7px;font-weight:600">
+              <span class="plat-dot" style="background:${p.color}"></span>${p.name}
+            </span>
+            <span class="tag-badge tag-run">等待安全队列…</span>
+          </div>
+        `;
+      }).join('');
 
-      for (const p of picked) {
-        const row = document.getElementById(`log-${p.id}`);
+      for (const id of pickedIds) {
+        const p = DEMO_META[id];
+        const row = document.getElementById(`log-${id}`);
         if (!row) continue;
         row.querySelector('.tag-badge').textContent = '正在上传图片 & 保存草稿…';
-        await new Promise((r) => setTimeout(r, 420));
+        await new Promise((r) => setTimeout(r, 380));
         const badge = row.querySelector('.tag-badge');
         badge.className = `tag-badge ${p.type === 'safe' ? 'tag-safe' : 'tag-ok'}`;
         badge.textContent = `✓ ${p.mode}`;
@@ -1739,148 +2748,86 @@
       demoRunning = false;
     });
 
-    // 3. 16 Platforms Wall
-    const ALL_PLATFORMS = [
-      { name: '微信公众号', group: 'media', color: '#07C160', fmt: '富文本 HTML', desc: '自动转存正文图片到微信素材库，保存至公众号草稿箱，支持封面与摘要。' },
-      { name: '知乎', group: 'media', color: '#0066FF', fmt: '长文草稿', desc: '智能清洗 Markdown、上传图片至知乎图床，支持绑定专栏与话题。' },
-      { name: '今日头条', group: 'media', color: '#F85959', fmt: '页面安全填表', desc: '复用浏览器会话自动填充头条号图文编辑器并存草稿，规避接口风控。' },
-      { name: '百度百家号', group: 'media', color: '#2932E1', fmt: '长文 HTML', desc: '自动转存百家号素材图片，保存至百家号草稿箱，支持配图与摘要。' },
-      { name: '微博头条文章', group: 'media', color: '#E6162D', fmt: '长文草稿', desc: '长文自动排版同步至微博头条草稿，附带摘要导读与封面支持。' },
-      { name: '哔哩哔哩专栏', group: 'media', color: '#FB7299', fmt: 'B站专栏', desc: '支持 B 站官方分区选择、标签绑定与图片上传，安全存草稿或发布。' },
-      { name: '抖音长文', group: 'media', color: '#1F2937', fmt: '页面安全填表', desc: '自动填充抖音创作者平台长文章编辑器，保留章节排版与草稿兜底。' },
-      { name: '简书', group: 'media', color: '#EA6F5A', fmt: 'Markdown', desc: '支持选择个人文集与 Markdown 原生同步，一键写入简书草稿。' },
-      { name: '小红书图文', group: 'social', color: '#FF2442', fmt: '3:4 知识卡片', desc: '自动把长文提炼成 3:4 竖版高颜值卡片图 + 口语文案，自动填表存草稿。' },
-      { name: '抖音图文', group: 'social', color: '#111827', fmt: '3:4 竖版图文', desc: '复用 3:4 知识卡片图与短文案，自动填充抖音图文发布页并安全存草稿。' },
-      { name: '掘金', group: 'tech', color: '#1E80FF', fmt: 'Markdown', desc: '完整支持掘金官方分类、实时搜索标签、50~100 字摘要校验与直发/草稿兜底。' },
-      { name: 'CSDN', group: 'tech', color: '#FC5531', fmt: 'Markdown', desc: '原生保留代码块与技术排版，支持分类专栏、原创声明与标签自动同步。' },
-      { name: '博客园', group: 'tech', color: '#2B6CB0', fmt: 'Markdown', desc: '保留完整 Markdown 源码与图片转存，支持直发或存入博客园草稿箱。' },
-      { name: '51CTO 博客', group: 'tech', color: '#E60012', fmt: 'Markdown', desc: '技术社区分类与标签一键匹配，支持 Markdown 原生同步与草稿兜底。' },
-      { name: '思否 SegmentFault', group: 'tech', color: '#009A61', fmt: 'Markdown', desc: '支持思否技术标签精准匹配，自动保存草稿箱防止误发。' },
-      { name: '开源中国 OSChina', group: 'tech', color: '#21B351', fmt: 'Markdown', desc: '自动匹配开源中国系统分类，完整同步 Markdown 技术博客草稿。' },
-    ];
-
-    const platGridEl = document.getElementById('platGrid');
-    function renderPlatforms(group = 'all') {
-      const list = group === 'all' ? ALL_PLATFORMS : ALL_PLATFORMS.filter((p) => p.group === group);
-      platGridEl.innerHTML = list.map((p) => `
-        <div class="plat-card">
-          <div class="plat-card-head">
-            <span class="plat-name">
-              <span class="plat-dot" style="background:${p.color};width:10px;height:10px"></span>
-              ${p.name}
-            </span>
-            <span class="plat-fmt">${p.fmt}</span>
-          </div>
-          <p class="plat-desc">${p.desc}</p>
-        </div>
-      `).join('');
-    }
-    renderPlatforms('all');
-
+    // 3. Static 16 Platforms Filter (toggle hidden attribute without wiping SSR DOM)
+    const platCards = Array.from(document.querySelectorAll('#platGrid .plat-card'));
     document.querySelectorAll('#platFilterTabs button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#platFilterTabs button').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderPlatforms(btn.dataset.group);
+        const group = btn.dataset.group;
+        document.querySelectorAll('#platFilterTabs button').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        platCards.forEach((card) => {
+          card.hidden = group !== 'all' && card.dataset.group !== group;
+        });
       });
     });
 
-    // 4. 8-in-1 AI Assistant Tabs
-    const AI_TOOLS = [
-      {
-        id: 'adapt',
-        title: '一键多端适配',
-        sub: '摘要 · 标签 · 分类 · 小红书改写',
-        badge: '效率核心',
-        desc: '单次调用大模型，一次性生成符合掘金要求的 60~95 字摘要、3~5 个推荐标签、掘金/B站精准分类、知乎话题以及去 Markdown 符号的小红书口语文案。',
-        mock: `<strong>一键采纳结果预览：</strong><br/>• 通用摘要：78 字（已自动填入摘要框）<br/>• 掘金分类：人工智能 · B站分区：科技 → 计算机技术<br/>• 小红书短标题：🚀 写一篇发16个平台！告别复制粘贴<br/>• 推荐标签：<code>#AI工作流</code> <code>#效率工具</code> <code>#内容创作</code>`
-      },
-      {
-        id: 'summary',
-        title: 'AI 生成摘要 & 一键更新',
-        sub: '60~95 字精准提炼 · 3 种风格可选',
-        badge: '高频刚需',
-        desc: '正文修改后支持一键重新提取，或直接让大模型提炼高信息密度摘要，同时提供「精炼干货 / 导读吸睛 / 简明速览」3 套候选风格，点一下立刻切换。',
-        mock: `<strong>AI 候选风格（一键切换）：</strong><br/>1. <strong>精炼干货（掘金/CSDN · 72字）</strong>：直击核心方法与收益，拒绝空话套话。<br/>2. <strong>导读吸睛（公众号/知乎 · 68字）</strong>：场景痛点切入，提升图文打开率。<br/>3. <strong>简明速览（B站/微博 · 59字）</strong>：轻快口语化，一眼看清全文亮点。`
-      },
-      {
-        id: 'deai',
-        title: '去 AI 味深度润色',
-        sub: '剔除大模型腔调 · 支持一键撤销',
-        badge: '阅读体验',
-        desc: '自动识别并改写“总而言之 / 值得注意的是 / 赋能 / 抓手”等典型 AI 套话，打破机械三段式排比，完整保留代码块、数据事实与图片链接，并支持一键撤销回退。',
-        mock: `<strong>本次去 AI 味优化清单：</strong><br/>• 移除 4 处“总而言之 / 综上所述”等机械过渡句<br/>• 将过度工整的“首先 / 其次 / 最后”改写为真实博主口吻<br/>• 保留全部 6 个代码块与图片链接零损坏（可随时点「撤销上次 AI 修改」）`
-      },
-      {
-        id: 'risk',
-        title: '发布前风控合规自检',
-        sub: '引流词 · 极限词 · 一键安全替换',
-        badge: '账号保护',
-        desc: '在同步之前提前排查站外引流词（如加微信/私信领资料）、广告法极限词和诱导互动词，逐条给出安全替换方案，支持一键全部替换。',
-        mock: `<strong>发现 2 处潜在限流风险：</strong><br/>1. 原文「全网最强」→ 建议替换为「非常实用」（规避极限广告词）<br/>2. 原文「加微信领资料」→ 建议替换为「评论区交流」（规避小红书/B站站外引流封控）`
-      },
-      {
-        id: 'cards',
-        title: '小红书 / 抖音 3:4 卡片图',
-        sub: '长文自动精炼并渲染高清竖图',
-        badge: '图文必备',
-        desc: '将长文章自动提炼成 4~6 张高密度要点卡片大纲，直接在本地 Canvas 渲染为 1080×1440 高清 3:4 知识卡片图，支持 4 套视觉主题与点击放大查看。',
-        mock: `<strong>已本地生成 5 张 3:4 高清卡片（1080×1440）：</strong><br/>• 卡片 1（封面）：主标题 + 副标题 + 个人品牌水印<br/>• 卡片 2~5（干货要点）：清晰编号 + 重点排版，支持点击大图灯箱放大预览与下载`
-      },
-      {
-        id: 'prompts',
-        title: '多平台生图提示词',
-        sub: '覆盖 2.35:1 / 3:4 / 16:9 / 4:3 / 1:1',
-        badge: '配图神器',
-        desc: '针对即梦、豆包、可灵、通义万相、Midjourney、Flux 等外部生图平台，按不同平台硬性比例要求一次生成 5 套中英文生图词 + 负向词 + 构图避坑提示。',
-        mock: `<strong>5 套多比例生图词一键复制：</strong><br/>• 微信公众号头图：<code>2.35:1 (900×383)</code> — 主体居中适配 1:1 转发裁切<br/>• 小红书/抖音封面：<code>3:4 (1080×1440)</code> — 顶部留白区适合放文字<br/>• 掘金/知乎/B站横图：<code>16:9 (1920×1080)</code> — 自动附带 <code>--ar 16:9</code>`
-      }
-    ];
-
-    const aiNavEl = document.getElementById('aiNav');
-    const aiPreviewEl = document.getElementById('aiPreview');
-
-    function renderAiSection(activeId = 'adapt') {
-      aiNavEl.innerHTML = AI_TOOLS.map((t) => `
-        <button type="button" class="ai-nav-btn ${t.id === activeId ? 'active' : ''}" data-aid="${t.id}">
-          <div class="ai-nav-title">${t.title}</div>
-          <div class="ai-nav-sub">${t.sub}</div>
-        </button>
-      `).join('');
-
-      const cur = AI_TOOLS.find((t) => t.id === activeId) || AI_TOOLS[0];
-      aiPreviewEl.innerHTML = `
-        <div>
-          <span class="ai-preview-badge">✨ ${cur.badge}</span>
-          <h3>${cur.title}</h3>
-          <p>${cur.desc}</p>
-          <div class="ai-mock-box">${cur.mock}</div>
-        </div>
-        <div class="ai-models-strip">
-          <span>支持模型：</span>
-          <span class="model-pill">DeepSeek</span>
-          <span class="model-pill">通义千问</span>
-          <span class="model-pill">豆包 / 火山</span>
-          <span class="model-pill">智谱 GLM</span>
-          <span class="model-pill">Kimi</span>
-          <span class="model-pill">硅基流动</span>
-          <span class="model-pill">Magpie 本地网关</span>
-          <span class="model-pill">Ollama / OpenAI</span>
-        </div>
-      `;
-
-      aiNavEl.querySelectorAll('button').forEach((btn) => {
-        btn.addEventListener('click', () => renderAiSection(btn.dataset.aid));
+    // 4. Static 8-in-1 AI Suite Tabs (toggle active class over pre-rendered static panels)
+    const aiTabs = Array.from(document.querySelectorAll('#aiNav .ai-nav-btn'));
+    const aiPanels = Array.from(document.querySelectorAll('#aiPanels .ai-panel'));
+    aiTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const targetId = `panel-${tab.dataset.aid}`;
+        aiTabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        aiPanels.forEach((panel) => {
+          panel.classList.toggle('is-active', panel.id === targetId);
+        });
       });
+    });
+
+    // 5. Screenshot Lightbox Gallery
+    const shotButtons = Array.from(document.querySelectorAll('[data-shot-index]'));
+    const shots = shotButtons.map((btn) => {
+      const img = btn.querySelector('img');
+      const card = btn.closest('.shot-card');
+      const title = card ? card.querySelector('.shot-title')?.textContent || '' : '';
+      return {
+        src: img.getAttribute('src'),
+        alt: img.getAttribute('alt') || title,
+        caption: title,
+      };
+    });
+
+    const lightbox = document.getElementById('shotLightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    let currentShot = 0;
+
+    function openLightbox(index) {
+      currentShot = (index + shots.length) % shots.length;
+      const item = shots[currentShot];
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.alt;
+      lightboxCaption.textContent = `${item.caption} (${currentShot + 1} / ${shots.length})`;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
     }
-    renderAiSection('adapt');
 
-    // 5. FAQ Accordion (binds click toggle onto static SEO/GEO-friendly HTML items)
-    const faqListEl = document.getElementById('faqList');
-    faqListEl.querySelectorAll('.faq-q').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        btn.parentElement.classList.toggle('open');
-      });
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    shotButtons.forEach((btn) => {
+      btn.addEventListener('click', () => openLightbox(Number(btn.dataset.shotIndex)));
+    });
+    document.getElementById('lightboxPrev').addEventListener('click', () => openLightbox(currentShot - 1));
+    document.getElementById('lightboxNext').addEventListener('click', () => openLightbox(currentShot + 1));
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') openLightbox(currentShot - 1);
+      if (e.key === 'ArrowRight') openLightbox(currentShot + 1);
     });
   </script>
 </body>
