@@ -72,8 +72,8 @@ Allow: /
 User-agent: 360Spider
 Allow: /
 
-Sitemap: https://lmomo.github.io/article-sync/sitemap.xml
+Sitemap: https://blogsync.taikongtu.com/sitemap.xml
 
 # Machine-Readable LLM Context (llmstxt.org)
-# Index: https://lmomo.github.io/article-sync/llms.txt
-# Full Context: https://lmomo.github.io/article-sync/llms-full.txt
+# Index: https://blogsync.taikongtu.com/llms.txt
+# Full Context: https://blogsync.taikongtu.com/llms-full.txt

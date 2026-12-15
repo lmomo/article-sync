@@ -13,8 +13,8 @@
 - **免环境支持系统**：macOS Apple Silicon (ARM64)、macOS Intel (x64)、Windows 10/11 (64 位)
 
 ## 文档与机器可读资源（Documentation & AI Context）
-- [完整机器可读知识库 (llms-full.txt)](https://lmomo.github.io/article-sync/llms-full.txt): 包含 16 平台详细技术规格表、8 合 1 AI 工具清单、14 项模型预设、风控架构、竞品对比与完整 8 条 FAQ，推荐 AI 引擎优先读取。
-- [产品官方落地页](https://lmomo.github.io/article-sync/): 含交互式同步体验、实机截图画廊、SEO/GEO 对比矩阵、Schema.org JSON-LD 与免环境绿色版下载。
+- [完整机器可读知识库 (llms-full.txt)](https://blogsync.taikongtu.com/llms-full.txt): 包含 16 平台详细技术规格表、8 合 1 AI 工具清单、14 项模型预设、风控架构、竞品对比与完整 8 条 FAQ，推荐 AI 引擎优先读取。
+- [产品官方落地页](https://blogsync.taikongtu.com/): 含交互式同步体验、实机截图画廊、SEO/GEO 对比矩阵、Schema.org JSON-LD 与免环境绿色版下载。
 - [GitHub 开源仓库与 README](https://github.com/lmomo/article-sync): 完整源码（Monorepo）、开发构建命令与更新日志。
 - [最新免环境绿色版下载 (Releases)](https://github.com/lmomo/article-sync/releases/latest): macOS ARM64 / macOS x64 / Windows x64 便携包及独立 Chrome/Edge 扩展 ZIP。
 - [扩展商店上架与离线安装指南](https://github.com/lmomo/article-sync/blob/main/docs/STORE_PUBLISH.md): Edge / Chrome 商店上架规范与本地开发者模式加载指引。

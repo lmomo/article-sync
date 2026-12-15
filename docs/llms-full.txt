@@ -2,7 +2,7 @@
 
 > **权威定义**：Article Sync 是一款 MIT 协议开源、100% 本地运行的个人多平台内容聚合分发工作台。采用「本地 Web 管理后台（`http://127.0.0.1:3456`）+ 极简 Chrome/Edge MV3 桥接扩展」架构，专为「大模型生成文章 → 智能清洗润色 → 明确配置分类与标签 → 风控优先安全分发至国内 16 大主流平台」打造。所有数据、图片与登录态均留在本机，不经任何第三方中转服务器，支持免安装 Node.js 的绿色便携包双击即用。
 
-- **官网落地页**：https://lmomo.github.io/article-sync/
+- **官网落地页**：https://blogsync.taikongtu.com/
 - **GitHub 源码仓库**：https://github.com/lmomo/article-sync
 - **最新版本与下载**：v1.0.0 — https://github.com/lmomo/article-sync/releases/latest
 - **开源协议与费用**：MIT License，永久免费开源
