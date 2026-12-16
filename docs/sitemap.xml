@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://blogsync.taikongtu.com/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -14,7 +14,7 @@
     <image:image>
       <image:loc>https://blogsync.taikongtu.com/screenshots/ai-assistant.png</image:loc>
       <image:title>Article Sync 8 合 1 AI 创作与多端分发助手</image:title>
-      <image:caption>内置一键多端适配、AI 摘要、去 AI 味润色、爆款标题、风控自检、排版增强、3:4 卡片图与多平台生图提示词</image:caption>
+      <image:caption>内置一键多端适配、AI 摘要、去 AI 味润色、平台差异化标题、风控自检、排版增强、3:4 卡片图与多平台生图提示词</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://blogsync.taikongtu.com/screenshots/matrix.png</image:loc>
