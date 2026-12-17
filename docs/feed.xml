@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Article Sync</title>
+    <link>https://blogsync.taikongtu.com/</link>
+    <atom:link href="https://blogsync.taikongtu.com/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Article Sync — 16 平台本地开源文章同步与 SEO/GEO 工作台</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Wed, 16 Dec 2026 15:13:54 +0800</lastBuildDate>
+    <item>
+      <title>Article Sync v1.0.0 — 16 平台本地开源文章同步与 SEO/GEO 工作台</title>
+      <link>https://blogsync.taikongtu.com/</link>
+      <guid isPermaLink="true">https://blogsync.taikongtu.com/</guid>
+      <pubDate>Sun, 13 Dec 2026 17:43:42 +0800</pubDate>
+      <description>Article Sync 是 MIT 开源、100% 本地运行的 16 平台文章聚合分发工作台，内置 Markdown 清洗、8 合 1 AI 助手与 14 项模型网关预设，草稿优先防风控，免装 Node.js 双击即用，提升 SEO 收录与 AI 搜索 GEO 引用。</description>
+    </item>
+  </channel>
+</rss>

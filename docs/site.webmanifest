@@ -1,0 +1,23 @@
+{
+  "name": "Article Sync",
+  "short_name": "Article Sync",
+  "description": "MIT 开源、100% 本地运行的 16 平台文章聚合分发与 SEO/GEO 工作台",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#fafbff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
